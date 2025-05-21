@@ -1,5 +1,4 @@
 # core/user.py
-
 import os
 import json
 
@@ -15,7 +14,16 @@ def get_user_path(username):
 def load_user(username):
     path = get_user_path(username)
     if not os.path.exists(path):
-        return None
+        return {
+            "profile": {
+                "name": username.title(),
+                "email": f"{username}@example.com",
+                "company": "ACME Corp",
+                "preferences": {"tone": "neutral", "memory_enabled": True},
+            },
+            "memory": {"past_chats": [], "uploaded_docs": [], "last_topic": None},
+            "support_state": None,
+        }
     with open(path, "r") as f:
         return json.load(f)
 
