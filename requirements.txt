@@ -1,0 +1,23 @@
+# Core App Framework
+streamlit
+
+# Local LLM & HTTP communication
+requests
+openai
+
+# Memory & Mock APIs
+python-dotenv
+pydantic
+
+# Timing and Performance Metrics
+tqdm
+
+# Prompt Formatting and Utility
+jinja2
+
+# Optional Vector DB (for future RAG)
+faiss-cpu; platform_system != 'Windows'
+
+# Linting and Dev Tools (Optional but helpful)
+black
+ruff
