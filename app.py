@@ -136,7 +136,11 @@ if user_input:
     messages = build_prompt(
         user_input, profile, memory, enable_memory, st.session_state.support_state
     )
-
+    
+    with st.expander("🔍 System Prompt Injected"):
+        for msg in messages:
+            if msg["role"] == "system":
+                st.markdown(f"```\n{msg['content']}\n```")
     def stream_response():
         return ollama.chat(model=selected_model, messages=messages, stream=True)
 

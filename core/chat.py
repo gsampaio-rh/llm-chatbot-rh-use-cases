@@ -1,5 +1,6 @@
 # core/chat.py
 
+
 def build_prompt(user_input, profile, memory, enable_memory, support_state):
     messages = []
 
@@ -14,6 +15,18 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
     }
     if phase in phase_prompts:
         messages.append({"role": "system", "content": phase_prompts[phase]})
+
+    # Inject user context if known
+    if profile.get("name") and profile["name"] != "Guest":
+        messages.append(
+            {
+                "role": "system",
+                "content": (
+                    f"The user is {profile['name']} from {profile['company']}.\n"
+                    f"Their email is {profile['email']}."
+                ),
+            }
+        )
 
     # Optional memory enhancements
     if enable_memory and profile["preferences"].get("memory_enabled"):
@@ -35,7 +48,5 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
 
         messages.extend(memory["past_chats"][-3:])
 
-    # User message
     messages.append({"role": "user", "content": user_input})
-
     return messages

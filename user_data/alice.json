@@ -33,9 +33,25 @@
       {
         "role": "assistant",
         "content": "I'm not sure! We didn't actually start with any information about you, so I don't know your name. Would you like to tell me what it is? I'd love to get to know you better!"
+      },
+      {
+        "role": "user",
+        "content": "Hey"
+      },
+      {
+        "role": "assistant",
+        "content": "It's nice to meet you, but unfortunately, that's not a very specific name. Can you please tell me your actual name, or at least give me a hint about who you are so I can address you properly?"
+      },
+      {
+        "role": "user",
+        "content": "Ok "
+      },
+      {
+        "role": "assistant",
+        "content": "I'm going to take a guess here - since we just started talking and you said \"Hey\" as our first interaction, I'm assuming this is probably related to an issue with something.\n\nTo help me better understand what's going on, can you please tell me: what happened? Was there something that didn't go as planned or a problem with something you're trying to use?"
       }
     ],
     "uploaded_docs": [],
-    "last_topic": "what's my name? "
+    "last_topic": "Ok "
   }
 }
