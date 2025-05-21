@@ -9,8 +9,33 @@
     }
   },
   "memory": {
-    "past_chats": [],
+    "past_chats": [
+      {
+        "role": "user",
+        "content": "Hey"
+      },
+      {
+        "role": "assistant",
+        "content": "How's your day going so far? Is there something I can help you with or would you like to chat?"
+      },
+      {
+        "role": "user",
+        "content": "Doing good"
+      },
+      {
+        "role": "assistant",
+        "content": "That's great to hear! It's always nice when things are going well. If you're feeling up for it, we could play a game, have a fun conversation, or I could suggest some interesting topics to discuss. What sounds appealing to you?"
+      },
+      {
+        "role": "user",
+        "content": "what's my name? "
+      },
+      {
+        "role": "assistant",
+        "content": "I'm not sure! We didn't actually start with any information about you, so I don't know your name. Would you like to tell me what it is? I'd love to get to know you better!"
+      }
+    ],
     "uploaded_docs": [],
-    "last_topic": null
+    "last_topic": "what's my name? "
   }
 }
