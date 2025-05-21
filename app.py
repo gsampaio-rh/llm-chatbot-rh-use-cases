@@ -60,30 +60,63 @@ if user_input:
     with st.chat_message("assistant", avatar="🤖"):
         chat_box = st.empty()
         full_response = ""
-        token_count = 0
-
+        first_token_time = None
         start_time = time.perf_counter()
+        final_chunk_data = None
 
         for chunk in stream_response(selected_model):
             token = chunk["message"]["content"]
+            if not first_token_time and token.strip():
+                first_token_time = time.perf_counter()
+
             full_response += token
-            token_count += 1
             chat_box.markdown(full_response + "▌")
 
-        end_time = time.perf_counter()
-        elapsed = end_time - start_time
-        tpot = elapsed / max(token_count, 1)
+            # Save final chunk (has metrics)
+            if "done" in chunk and chunk["done"]:
+                final_chunk_data = chunk
 
         chat_box.markdown(full_response)
-        st.session_state.chat_history.append(
-            {"role": "assistant", "content": full_response}
-        )
+
+        # Capture metrics
+        ttft = (first_token_time - start_time) if first_token_time else None
+
+        # Convert nanoseconds to seconds
+        ns_to_s = lambda ns: round(ns / 1e9, 3)
+
+        # Pull values from Ollama final chunk
+        total_duration = ns_to_s(final_chunk_data.get("total_duration", 0))
+        load_duration = ns_to_s(final_chunk_data.get("load_duration", 0))
+        prompt_eval_duration = ns_to_s(final_chunk_data.get("prompt_eval_duration", 0))
+        eval_duration = ns_to_s(final_chunk_data.get("eval_duration", 0))
+        prompt_tokens = final_chunk_data.get("prompt_eval_count", 0)
+        completion_tokens = final_chunk_data.get("eval_count", 0)
+        tpot = eval_duration / max(completion_tokens, 1) if completion_tokens else None
+
+        # Store with assistant message
+        st.session_state.chat_history.append({
+            "role": "assistant",
+            "content": full_response,
+            "metrics": {
+                "model": selected_model,
+                "ttft": round(ttft, 3) if ttft else None,
+                "total_duration": total_duration,
+                "load_duration": load_duration,
+                "prompt_eval_duration": prompt_eval_duration,
+                "eval_duration": eval_duration,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "tpot": round(tpot, 3) if tpot else None,
+            }
+        })
 
         # Metrics display
         st.caption(
-            f"⏱️ Total Time: {elapsed:.2f}s | 🧮 Tokens: {token_count} | 🕒 TPOT: {tpot:.3f}s/token"
+            f"🌀 Load Duration: `{load_duration}s` | ⏳ Total Duration: `{total_duration:.2f}s`"
         )
-
+        st.caption(f"📥 Prompt Tokens: `{prompt_tokens}` | Prompt Eval Time: `{prompt_eval_duration}s`")
+        st.caption(f"📤 Completion Tokens: `{completion_tokens}` – Eval Time: `{eval_duration}s`")
+        st.caption(f"⏱️ Time to First Token: `{ttft:.2f}s` | ⚡ TPOT: `{tpot:.3f}s/token`")
 
 # --- Sidebar: Clear & Save ---
 if st.session_state.chat_history:
