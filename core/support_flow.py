@@ -12,14 +12,12 @@ def init_support_state():
     }
 
 def update_support_state(state, user_message):
-    """
-    Dummy rule-based transition. Ideally this would be LLM-assisted.
-    """
     if state["status"] == "idle":
         state["status"] = "intake"
 
-    if state["status"] == "intake":
-        if "charge" in user_message.lower():
+    elif state["status"] == "intake":
+        # Minimal heuristic — could be replaced by LLM feedback
+        if "charged" in user_message.lower() or "complaint" in user_message.lower():
             state["case_info"]["issue_description"] = user_message
             state["status"] = "verify_identity"
 

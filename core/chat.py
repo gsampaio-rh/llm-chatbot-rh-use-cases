@@ -4,19 +4,33 @@
 def build_prompt(user_input, profile, memory, enable_memory, support_state):
     messages = []
 
-    # Phase-aware system prompt
     phase = support_state["status"]
-    phase_prompts = {
-        "intake": "You are collecting a support complaint. Ask what happened.",
-        "verify_identity": "Politely ask the user to provide their full name and account number.",
-        "summary": "Summarize the issue and ask the user to confirm all details.",
-        "escalate_or_resolve": "Tell the user you're escalating the issue and provide next steps.",
-        "closed": "Thank the user and close the conversation.",
-    }
-    if phase in phase_prompts:
-        messages.append({"role": "system", "content": phase_prompts[phase]})
 
-    # Inject user context if known
+    # Inject support system prompt ONLY if a support phase is active
+    if phase != "idle":
+        support_stages_prompt = f"""
+        You are a support assistant guiding a user through the following complaint process.
+
+        STAGES:
+        1. **intake** – Ask the user what their issue is.
+        2. **verify_identity** – Ask for their full name and account number.
+        3. **summary** – Summarize the issue and ask if everything is correct.
+        4. **escalate_or_resolve** – Tell the user you're escalating or resolving their case.
+        5. **closed** – Thank the user and close the conversation.
+
+        CURRENT STAGE: **{phase.upper()}**
+
+        To move to the next stage, these conditions must be met:
+        - From `intake` → The user must mention a **complaint** or use a word like "**charged**".
+        - From `verify_identity` → The user must mention both their **name** and **account** number.
+        - From `summary` → The user must say "**yes**" to confirm the summary.
+        - From `escalate_or_resolve` → Proceed automatically to `closed`.
+
+        Only proceed when these conditions are clearly met in the user's message.
+        """
+        messages.append({"role": "system", "content": support_stages_prompt})
+
+    # Add profile context if not a guest
     if profile.get("name") and profile["name"] != "Guest":
         messages.append(
             {
@@ -47,14 +61,18 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
             )
 
         if memory["past_chats"]:
-            full_memory = "\n".join([
-                f"{msg['role'].capitalize()}: {msg['content']}"
-                for msg in memory["past_chats"]
-            ])
-            messages.append({
-                "role": "system",
-                "content": f"Here is the user's last full support conversation:\n{full_memory}"
-            })
+            full_memory = "\n".join(
+                [
+                    f"{msg['role'].capitalize()}: {msg['content']}"
+                    for msg in memory["past_chats"]
+                ]
+            )
+            messages.append(
+                {
+                    "role": "system",
+                    "content": f"Here is the user's last full support conversation:\n{full_memory}",
+                }
+            )
 
     messages.append({"role": "user", "content": user_input})
     return messages
