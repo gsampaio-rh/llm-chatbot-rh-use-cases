@@ -1,0 +1,16 @@
+{
+  "profile": {
+    "name": "Alice",
+    "email": "alice@example.com",
+    "company": "ACME Corp",
+    "preferences": {
+      "tone": "friendly",
+      "memory_enabled": true
+    }
+  },
+  "memory": {
+    "past_chats": [],
+    "uploaded_docs": [],
+    "last_topic": null
+  }
+}
