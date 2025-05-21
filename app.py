@@ -1,5 +1,6 @@
 import os
 import json
+import time
 import datetime
 import streamlit as st
 import ollama
@@ -58,12 +59,31 @@ if user_input:
 
     with st.chat_message("assistant", avatar="🤖"):
         chat_box = st.empty()
-        full_response = chat_box.write_stream(
-            chunk["message"]["content"] for chunk in stream_response(selected_model)
-        )
+        full_response = ""
+        token_count = 0
+
+        start_time = time.perf_counter()
+
+        for chunk in stream_response(selected_model):
+            token = chunk["message"]["content"]
+            full_response += token
+            token_count += 1
+            chat_box.markdown(full_response + "▌")
+
+        end_time = time.perf_counter()
+        elapsed = end_time - start_time
+        tpot = elapsed / max(token_count, 1)
+
+        chat_box.markdown(full_response)
         st.session_state.chat_history.append(
             {"role": "assistant", "content": full_response}
         )
+
+        # Metrics display
+        st.caption(
+            f"⏱️ Total Time: {elapsed:.2f}s | 🧮 Tokens: {token_count} | 🕒 TPOT: {tpot:.3f}s/token"
+        )
+
 
 # --- Sidebar: Clear & Save ---
 if st.session_state.chat_history:
