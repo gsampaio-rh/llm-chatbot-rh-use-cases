@@ -11,6 +11,7 @@ from core.user import list_users, load_user, save_user
 from core.memory import get_memory, update_memory
 from core.chat import build_prompt
 from core.utils import ns_to_s, calculate_metrics
+from core.support_flow import init_support_state, update_support_state
 
 # --- Constants ---
 OUTPUT_DIR = "llm_conversations"
@@ -23,6 +24,8 @@ st.title("🤖 Chatbot")
 # --- Session State Init ---
 if "logged_in_user" not in st.session_state:
     st.session_state.logged_in_user = None
+if "support_state" not in st.session_state:
+    st.session_state.support_state = init_support_state()
 
 # --- Sidebar Login ---
 st.sidebar.title("🔐 User Session")
@@ -34,6 +37,7 @@ if st.session_state.logged_in_user:
     if st.sidebar.button("🚪 Log out"):
         st.session_state.logged_in_user = None
         st.session_state.chat_history = []
+        st.session_state.support_state = init_support_state()
         st.rerun()
 else:
     login_options = ["(Continue as Guest)"] + usernames
@@ -61,14 +65,19 @@ else:
 
 # --- Sidebar Config ---
 st.sidebar.title("⚙️ Configuration")
+default_model = "llama3.2:3b"
+
 try:
     model_names = [m["model"] for m in ollama.list()["models"]]
 except Exception:
     st.sidebar.warning("🛑 Ollama not running.")
     st.stop()
 
-selected_model = st.sidebar.selectbox("Model", model_names)
-enable_memory = st.sidebar.checkbox("Enable Memory", value=True)
+# Fall back to index 0 if default not available
+default_index = model_names.index(default_model) if default_model in model_names else 0
+
+selected_model = st.sidebar.selectbox("Model", model_names, index=default_index)
+enable_memory = st.sidebar.checkbox("Enable Memory")
 
 if st.session_state.logged_in_user:
     with st.sidebar.expander("🧑‍💼 User Info"):
@@ -81,6 +90,14 @@ else:
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
+
+# --- Support Case Button ---
+if st.session_state.support_state["status"] == "idle":
+    if st.button("🎫 Start Support Case"):
+        st.session_state.support_state = init_support_state()
+        st.session_state.support_state["status"] = "intake"
+        st.session_state.chat_history = []
+        st.rerun()
 
 # --- Chat History Display ---
 for msg in st.session_state.chat_history:
@@ -96,7 +113,14 @@ if user_input:
     with st.chat_message("user", avatar="🧍‍♂️"):
         st.markdown(user_input)
 
-    messages = build_prompt(user_input, profile, memory, enable_memory)
+    # --- Update support state machine ---
+    st.session_state.support_state = update_support_state(
+        st.session_state.support_state, user_input
+    )
+
+    messages = build_prompt(
+        user_input, profile, memory, enable_memory, st.session_state.support_state
+    )
 
     def stream_response():
         return ollama.chat(model=selected_model, messages=messages, stream=True)
@@ -133,7 +157,7 @@ if user_input:
             f"📅 Prompt Tokens: `{metrics['prompt_tokens']}` | Prompt Eval Time: `{metrics['prompt_eval_duration']}s`"
         )
         st.caption(
-            f"📤 Completion Tokens: `{metrics['completion_tokens']}` | Eval Time: `{metrics['eval_duration']}s`"
+            f"📤 Completion Tokens: `{metrics['completion_tokens']}` – Eval Time: `{metrics['eval_duration']}s`"
         )
         st.caption(
             f"⏱️ Time to First Token: `{metrics['ttft']:.2f}s` | ⚡ TPOT: `{metrics['tpot']:.3f}s/token`"
@@ -152,6 +176,7 @@ if user_input:
 if st.session_state.chat_history:
     if st.sidebar.button("🧹 Clear Chat"):
         st.session_state.chat_history = []
+        st.session_state.support_state = init_support_state()
         st.rerun()
     if st.sidebar.button("📂 Save Chat"):
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -1,14 +1,27 @@
 # core/chat.py
 
-def build_prompt(user_input, profile, memory, enable_memory):
+def build_prompt(user_input, profile, memory, enable_memory, support_state):
     messages = []
 
+    # Phase-aware system prompt
+    phase = support_state["status"]
+    phase_prompts = {
+        "intake": "You are collecting a support complaint. Ask what happened.",
+        "verify_identity": "Politely ask the user to provide their full name and account number.",
+        "summary": "Summarize the issue and ask the user to confirm all details.",
+        "escalate_or_resolve": "Tell the user you're escalating the issue and provide next steps.",
+        "closed": "Thank the user and close the conversation.",
+    }
+    if phase in phase_prompts:
+        messages.append({"role": "system", "content": phase_prompts[phase]})
+
+    # Optional memory enhancements
     if enable_memory and profile["preferences"].get("memory_enabled"):
         if memory.get("last_topic"):
             messages.append(
                 {
                     "role": "system",
-                    "content": f"Previously, the user was discussing: {memory['last_topic']}",
+                    "content": f"The user's last issue was: {memory['last_topic']}",
                 }
             )
 
@@ -20,15 +33,9 @@ def build_prompt(user_input, profile, memory, enable_memory):
                 }
             )
 
-        if memory.get("uploaded_docs"):
-            messages.append(
-                {
-                    "role": "system",
-                    "content": f"User uploaded a note: {memory['uploaded_docs'][0]}",
-                }
-            )
-
         messages.extend(memory["past_chats"][-3:])
 
+    # User message
     messages.append({"role": "user", "content": user_input})
+
     return messages
