@@ -9,65 +9,8 @@
     }
   },
   "memory": {
-    "past_chats": [
-      {
-        "role": "user",
-        "content": "Hey"
-      },
-      {
-        "role": "assistant",
-        "content": "How's your day going so far? Is there something I can help you with or would you like to chat?"
-      },
-      {
-        "role": "user",
-        "content": "Doing good"
-      },
-      {
-        "role": "assistant",
-        "content": "That's great to hear! It's always nice when things are going well. If you're feeling up for it, we could play a game, have a fun conversation, or I could suggest some interesting topics to discuss. What sounds appealing to you?"
-      },
-      {
-        "role": "user",
-        "content": "what's my name? "
-      },
-      {
-        "role": "assistant",
-        "content": "I'm not sure! We didn't actually start with any information about you, so I don't know your name. Would you like to tell me what it is? I'd love to get to know you better!"
-      },
-      {
-        "role": "user",
-        "content": "Hey"
-      },
-      {
-        "role": "assistant",
-        "content": "It's nice to meet you, but unfortunately, that's not a very specific name. Can you please tell me your actual name, or at least give me a hint about who you are so I can address you properly?"
-      },
-      {
-        "role": "user",
-        "content": "Ok "
-      },
-      {
-        "role": "assistant",
-        "content": "I'm going to take a guess here - since we just started talking and you said \"Hey\" as our first interaction, I'm assuming this is probably related to an issue with something.\n\nTo help me better understand what's going on, can you please tell me: what happened? Was there something that didn't go as planned or a problem with something you're trying to use?"
-      },
-      {
-        "role": "user",
-        "content": "Hey"
-      },
-      {
-        "role": "assistant",
-        "content": "It seems like we're stuck in a loop here. You said \"Ok\" earlier, but now it's just \"Hey\". Can you please tell me what's going on and how I can help you? Was there an issue with something or do you need assistance with something specific?"
-      },
-      {
-        "role": "user",
-        "content": "Hey"
-      },
-      {
-        "role": "assistant",
-        "content": "It seems like we're back to the start again. Don't worry, I'm here to help. What's on your mind today, Alice? Is everything okay at ACME Corp.? Did you stumble upon an issue that needs attention or would you like some general assistance? Let me know how I can assist you."
-      }
-    ],
+    "past_chats": [],
     "uploaded_docs": [],
-    "last_topic": "Hey"
+    "last_topic": null
   }
 }

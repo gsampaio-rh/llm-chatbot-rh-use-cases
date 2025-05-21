@@ -8,7 +8,7 @@ import streamlit as st
 import ollama
 
 from core.user import list_users, load_user, save_user
-from core.memory import get_memory, update_memory
+from core.memory import get_memory, update_memory, clear_memory
 from core.chat import build_prompt
 from core.utils import ns_to_s, calculate_metrics
 from core.support_flow import init_support_state, update_support_state
@@ -97,6 +97,21 @@ with st.sidebar.expander("📟 Support Status", expanded=True):
         st.info("🧾 Support case in progress")
     else:
         st.caption("No support case started.")
+
+if st.session_state.logged_in_user and memory.get("past_chats"):
+    with st.sidebar.expander("📚 Conversation History", expanded=False):
+        clear = st.button("🗑 Clear History", key="clear_history_btn")
+        if clear:
+            clear_memory(memory)
+            user_data["memory"] = memory
+            save_user(username, user_data)
+            st.success("Conversation history cleared.")
+            st.rerun()
+
+        st.markdown("**Previous Interaction:**")
+        for msg in memory["past_chats"]:
+            prefix = "🧍" if msg["role"] == "user" else "🤖"
+            st.markdown(f"{prefix} {msg['content']}")
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
