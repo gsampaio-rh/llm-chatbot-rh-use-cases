@@ -88,16 +88,26 @@ if st.session_state.logged_in_user:
 else:
     st.sidebar.markdown("🟢 **Guest mode:** no memory will be saved.")
 
+with st.sidebar.expander("📟 Support Status", expanded=True):
+    status = st.session_state.support_state.get("status", "idle")
+    st.markdown(f"**Current Phase:** `{status}`")
+    if status == "closed":
+        st.success("✅ Case closed")
+    elif status != "idle":
+        st.info("🧾 Support case in progress")
+    else:
+        st.caption("No support case started.")
+
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
-# --- Support Case Button ---
+# --- Auto-start Support Case ---
 if st.session_state.support_state["status"] == "idle":
     if st.button("🎫 Start Support Case"):
         st.session_state.support_state = init_support_state()
         st.session_state.support_state["status"] = "intake"
         st.session_state.chat_history = []
-        st.rerun()
+        st.session_state.chat_input_trigger = "I need help with a support issue."
 
 # --- Chat History Display ---
 for msg in st.session_state.chat_history:
@@ -108,15 +118,20 @@ for msg in st.session_state.chat_history:
 # --- Chat Input ---
 user_input = st.chat_input(f"{profile['name']}, ask something to {selected_model}...")
 
+if "chat_input_trigger" in st.session_state:
+    user_input = st.session_state.chat_input_trigger
+    del st.session_state.chat_input_trigger
+
 if user_input:
     st.session_state.chat_history.append({"role": "user", "content": user_input})
     with st.chat_message("user", avatar="🧍‍♂️"):
         st.markdown(user_input)
 
-    # --- Update support state machine ---
-    st.session_state.support_state = update_support_state(
-        st.session_state.support_state, user_input
-    )
+    # --- Conditionally update support state ---
+    if st.session_state.support_state["status"] != "idle":
+        st.session_state.support_state = update_support_state(
+            st.session_state.support_state, user_input
+        )
 
     messages = build_prompt(
         user_input, profile, memory, enable_memory, st.session_state.support_state
