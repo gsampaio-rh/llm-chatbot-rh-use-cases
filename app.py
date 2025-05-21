@@ -12,8 +12,8 @@ os.makedirs(USER_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # --- Setup Layout ---
-st.set_page_config(layout="wide", page_title="Frictionless Chatbot", page_icon="🤖")
-st.title("🤖 Frictionless Chatbot (Ollama-Powered)")
+st.set_page_config(layout="wide", page_title="Support Chatbot", page_icon="🤖")
+st.title("🤖 Chatbot")
 st.markdown("A prototype chatbot with memory and local LLMs via Ollama.")
 
 # --- Session State Initialization ---
