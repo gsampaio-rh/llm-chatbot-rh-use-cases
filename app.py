@@ -14,15 +14,14 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # --- Setup Layout ---
 st.set_page_config(layout="wide", page_title="Frictionless Chatbot", page_icon="🤖")
 st.title("🤖 Frictionless Chatbot (Ollama-Powered)")
-st.markdown("A prototype chatbot with persistent user memory and local LLMs.")
+st.markdown("A prototype chatbot with memory and local LLMs via Ollama.")
 
-# --- Auth State ---
+# --- Session State Initialization ---
 if "logged_in_user" not in st.session_state:
     st.session_state.logged_in_user = None
 
-# --- Sidebar Login / Logout ---
+# --- Sidebar: Login / Guest / Logout ---
 st.sidebar.title("🔐 User Session")
-
 user_files = [f for f in os.listdir(USER_DIR) if f.endswith(".json")]
 usernames = [os.path.splitext(f)[0] for f in user_files]
 
@@ -34,51 +33,52 @@ if st.session_state.logged_in_user:
         st.session_state.chat_history = []
         st.rerun()
 else:
-    if usernames:
-        selected_user = st.sidebar.selectbox("Select User to Log In", usernames)
-        if st.sidebar.button("🔓 Log In"):
-            st.session_state.logged_in_user = selected_user
-            st.rerun()
-    else:
-        st.sidebar.warning(
-            "No user profiles found. Please create one manually in `user_data/`."
+    login_options = ["(Continue as Guest)"] + usernames
+    selected_user = st.sidebar.selectbox("Choose user to log in:", login_options)
+
+    if st.sidebar.button("🔓 Start"):
+        st.session_state.logged_in_user = (
+            None if selected_user == "(Continue as Guest)" else selected_user
         )
-        st.stop()
+        st.rerun()
 
-# --- Exit if not logged in ---
-if not st.session_state.logged_in_user:
-    st.stop()
+# --- Load User Context (profile + memory) ---
+if st.session_state.logged_in_user:
+    username = st.session_state.logged_in_user
+    user_file = f"{USER_DIR}/{username}.json"
 
-username = st.session_state.logged_in_user
-user_file = f"{USER_DIR}/{username}.json"
+    def load_user_data():
+        if os.path.exists(user_file):
+            with open(user_file, "r") as f:
+                return json.load(f)
+        return {
+            "profile": {
+                "name": username.title(),
+                "email": f"{username}@example.com",
+                "company": "ACME Corp",
+                "preferences": {"tone": "neutral", "memory_enabled": True},
+            },
+            "memory": {"past_chats": [], "uploaded_docs": [], "last_topic": None},
+        }
 
+    def save_user_data(data):
+        with open(user_file, "w") as f:
+            json.dump(data, f, indent=2)
 
-# --- Load or Init User Data ---
-def load_user_data():
-    if os.path.exists(user_file):
-        with open(user_file, "r") as f:
-            return json.load(f)
-    return {
-        "profile": {
-            "name": username.title(),
-            "email": f"{username}@example.com",
-            "company": "ACME Corp",
-            "preferences": {"tone": "neutral", "memory_enabled": True},
-        },
-        "memory": {"past_chats": [], "uploaded_docs": [], "last_topic": None},
+    user_data = load_user_data()
+    profile = user_data["profile"]
+    memory = user_data["memory"]
+
+else:
+    profile = {
+        "name": "Guest",
+        "email": "",
+        "company": "Anonymous",
+        "preferences": {"tone": "neutral", "memory_enabled": False},
     }
+    memory = {"past_chats": [], "uploaded_docs": [], "last_topic": None}
 
-
-def save_user_data(data):
-    with open(user_file, "w") as f:
-        json.dump(data, f, indent=2)
-
-
-user_data = load_user_data()
-memory = user_data["memory"]
-profile = user_data["profile"]
-
-# --- Sidebar Model & Toggles ---
+# --- Sidebar Config ---
 st.sidebar.title("⚙️ Configuration")
 try:
     model_names = [m["model"] for m in ollama.list()["models"]]
@@ -91,11 +91,14 @@ enable_memory = st.sidebar.checkbox("Enable Memory", value=True)
 enable_tone = st.sidebar.checkbox("Enable Brand Tone (future)", value=False)
 
 # --- Sidebar Profile Info ---
-with st.sidebar.expander("🧑 User Info"):
-    st.markdown(f"**Name:** {profile['name']}")
-    st.markdown(f"**Email:** {profile['email']}")
-    st.markdown(f"**Company:** {profile['company']}")
-    st.markdown(f"**Tone Preference:** {profile['preferences']['tone']}")
+if st.session_state.logged_in_user:
+    with st.sidebar.expander("🧑 User Info"):
+        st.markdown(f"**Name:** {profile['name']}")
+        st.markdown(f"**Email:** {profile['email']}")
+        st.markdown(f"**Company:** {profile['company']}")
+        st.markdown(f"**Tone Preference:** {profile['preferences']['tone']}")
+else:
+    st.sidebar.markdown("🟢 **Guest mode:** no memory will be saved.")
 
 # --- Init Chat History ---
 if "chat_history" not in st.session_state:
@@ -138,13 +141,13 @@ def build_prompt(user_input):
     return messages
 
 
-# --- Display Past Chat ---
+# --- Display Chat History ---
 for msg in st.session_state.chat_history:
     avatar = "🧑‍🚀" if msg["role"] == "user" else "🤖"
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(msg["content"], unsafe_allow_html=True)
 
-# --- Chat Input Handling ---
+# --- Chat Input ---
 user_input = st.chat_input(f"{profile['name']}, ask something to {selected_model}...")
 
 if user_input:
@@ -216,14 +219,18 @@ if user_input:
             f"⏱️ Time to First Token: `{ttft:.2f}s` | ⚡ TPOT: `{tpot:.3f}s/token`"
         )
 
-        # Save to memory
-        if enable_memory and profile["preferences"].get("memory_enabled"):
+        # Save memory if logged in
+        if (
+            st.session_state.logged_in_user
+            and enable_memory
+            and profile["preferences"].get("memory_enabled")
+        ):
             memory["last_topic"] = user_input[:50]
             memory["past_chats"].append({"role": "user", "content": user_input})
             memory["past_chats"].append({"role": "assistant", "content": full_response})
             save_user_data(user_data)
 
-# --- Sidebar: Clear & Save Chat ---
+# --- Sidebar Chat Actions ---
 if st.session_state.chat_history:
     if st.sidebar.button("🧹 Clear Chat"):
         st.session_state.chat_history = []
@@ -231,7 +238,9 @@ if st.session_state.chat_history:
 
     if st.sidebar.button("💾 Save Chat"):
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        file = f"{OUTPUT_DIR}/{timestamp}_{username}_{selected_model}.json"
-        with open(file, "w") as f:
+        fname = (
+            f"{OUTPUT_DIR}/{timestamp}_{profile['name'].lower()}_{selected_model}.json"
+        )
+        with open(fname, "w") as f:
             json.dump(st.session_state.chat_history, f, indent=2)
-        st.sidebar.success(f"Saved to {file}")
+        st.sidebar.success(f"Saved to {fname}")
