@@ -186,3 +186,5 @@ catboost_info/
 runs/
 
 output/
+
+user_data/
