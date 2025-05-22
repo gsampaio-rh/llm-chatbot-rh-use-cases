@@ -1,49 +1,83 @@
 # core/chat.py
 
-
 def build_prompt(user_input, profile, memory, enable_memory, support_state):
     messages = []
 
     phase = support_state["status"]
 
-    # Inject support system prompt ONLY if a support phase is active
-    if phase != "idle":
-        support_stages_prompt = f"""
-        You are a support assistant guiding a user through the following complaint process.
+    # Define phase metadata
+    phase_definitions = {
+        "intake": {
+            "name": "Intake",
+            "next": "verify_identity",
+            "instructions": (
+                "Begin by asking the user to describe the issue they are experiencing.\n"
+                "To proceed to the next step, listen for keywords like 'charge', 'fraud', or 'dispute'."
+            ),
+        },
+        "verify_identity": {
+            "name": "Verify Identity",
+            "next": "summary",
+            "instructions": (
+                "Ask the user to provide their full name and account number.\n"
+                "To proceed, ensure the response includes both 'name' and 'account'."
+            ),
+        },
+        "summary": {
+            "name": "Summary",
+            "next": "escalate_or_resolve",
+            "instructions": (
+                "Summarize the user's issue based on earlier inputs.\n"
+                "Ask them to confirm the summary is correct.\n"
+                "Only proceed if they reply with 'yes' or 'correct'."
+            ),
+        },
+        "escalate_or_resolve": {
+            "name": "Escalate or Resolve",
+            "next": "closed",
+            "instructions": (
+                "Inform the user that the issue is being escalated or resolved.\n"
+                "Provide a friendly closing and ask if there's anything else you can help with."
+            ),
+        },
+        "closed": {
+            "name": "Closed",
+            "next": None,
+            "instructions": (
+                "Let the user know the case is closed.\n"
+                "Thank them and let them know they can reach out again if needed."
+            ),
+        },
+    }
 
-        STAGES:
-        1. **intake** – Ask the user what their issue is.
-        2. **verify_identity** – Ask for their full name and account number.
-        3. **summary** – Summarize the issue and ask if everything is correct.
-        4. **escalate_or_resolve** – Tell the user you're escalating or resolving their case.
-        5. **closed** – Thank the user and close the conversation.
+    # Build dynamic phase prompt
+    phase_data = phase_definitions.get(phase, {})
+    current_phase_name = phase_data.get("name", "Unknown")
+    next_phase = phase_data.get("next", "N/A")
+    instructions = phase_data.get("instructions", "")
 
-        CURRENT STAGE: **{phase.upper()}**
+    system_prompt = (
+        f"You are a helpful banking support agent.\n"
+        f"---\n"
+        f"**Current Phase**: {current_phase_name}\n"
+        f"**Next Phase**: {next_phase}\n"
+        f"---\n"
+        f"{instructions}"
+    )
 
-        To move to the next stage, these conditions must be met:
-        - From `intake` → The user must mention a **complaint** or use a word like "**charged**".
-        - From `verify_identity` → The user must mention both their **name** and **account** number.
-        - From `summary` → The user must say "**yes**" to confirm the summary.
-        - From `escalate_or_resolve` → Proceed automatically to `closed`.
+    messages.append({"role": "system", "content": system_prompt})
 
-        Only proceed when these conditions are clearly met in the user's message.
-        """
-        messages.append({"role": "system", "content": support_stages_prompt})
-
-    # Add profile context if not a guest
+    # Add user profile if known
     if profile.get("name") and profile["name"] != "Guest":
         messages.append(
             {
                 "role": "system",
-                "content": (
-                    f"The user is {profile['name']} from {profile['company']}.\n"
-                    f"Their email is {profile['email']}."
-                ),
+                "content": f"The user is {profile['name']} from {profile['company']}. Email: {profile['email']}.",
             }
         )
 
-    # Optional memory enhancements
-    if enable_memory and profile["preferences"].get("memory_enabled"):
+    # Memory and preferences
+    if enable_memory:
         if memory.get("last_topic"):
             messages.append(
                 {
@@ -56,16 +90,14 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
             messages.append(
                 {
                     "role": "system",
-                    "content": f"Use a {profile['preferences']['tone']} tone.",
+                    "content": f"Use a {profile['preferences']['tone']} tone in replies.",
                 }
             )
 
         if memory["past_chats"]:
             full_memory = "\n".join(
-                [
-                    f"{msg['role'].capitalize()}: {msg['content']}"
-                    for msg in memory["past_chats"]
-                ]
+                f"{msg['role'].capitalize()}: {msg['content']}"
+                for msg in memory["past_chats"]
             )
             messages.append(
                 {
@@ -74,5 +106,6 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
                 }
             )
 
+    # User message
     messages.append({"role": "user", "content": user_input})
     return messages

@@ -12,23 +12,27 @@ def init_support_state():
     }
 
 def update_support_state(state, user_message):
+    """
+    Rule-based progression for banking support scenario.
+    """
+    message = user_message.lower()
+
     if state["status"] == "idle":
         state["status"] = "intake"
 
     elif state["status"] == "intake":
-        # Minimal heuristic — could be replaced by LLM feedback
-        if "charged" in user_message.lower() or "complaint" in user_message.lower():
+        if "charge" in message or "fraud" in message or "dispute" in message:
             state["case_info"]["issue_description"] = user_message
             state["status"] = "verify_identity"
 
     elif state["status"] == "verify_identity":
-        if "name" in user_message.lower() and "account" in user_message.lower():
-            state["case_info"]["user_name"] = "John Doe"
+        if "name" in message and "account" in message:
+            state["case_info"]["user_name"] = "John Doe"  # Placeholder
             state["case_info"]["account_number"] = "****1234"
             state["status"] = "summary"
 
     elif state["status"] == "summary":
-        if "yes" in user_message.lower():
+        if "yes" in message or "correct" in message:
             state["status"] = "escalate_or_resolve"
 
     elif state["status"] == "escalate_or_resolve":

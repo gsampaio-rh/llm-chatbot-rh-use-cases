@@ -88,16 +88,6 @@ if st.session_state.logged_in_user:
 else:
     st.sidebar.markdown("🟢 **Guest mode:** no memory will be saved.")
 
-with st.sidebar.expander("📟 Support Status", expanded=True):
-    status = st.session_state.support_state.get("status", "idle")
-    st.markdown(f"**Current Phase:** `{status}`")
-    if status == "closed":
-        st.success("✅ Case closed")
-    elif status != "idle":
-        st.info("🧾 Support case in progress")
-    else:
-        st.caption("No support case started.")
-
 if st.session_state.logged_in_user and memory.get("past_chats"):
     with st.sidebar.expander("📚 Conversation History", expanded=False):
         clear = st.button("🗑 Clear History", key="clear_history_btn")
@@ -151,7 +141,7 @@ if user_input:
     messages = build_prompt(
         user_input, profile, memory, enable_memory, st.session_state.support_state
     )
-    
+
     with st.expander("🔍 System Prompt Injected"):
         for msg in messages:
             if msg["role"] == "system":
@@ -182,6 +172,15 @@ if user_input:
         st.session_state.chat_history.append(
             {"role": "assistant", "content": full_response, "metrics": metrics}
         )
+
+        status = st.session_state.support_state.get("status", "idle")
+
+        if status == "closed":
+            st.caption(f"📟 Support Status: `{status}` | ✅ Case closed")
+        elif status != "idle":
+            st.caption(f"📟 Support Status: `{status}` | 🧾 Support case in progress")
+        else:
+            st.caption(f"📟 Support Status: `{status}` | No support case started.")
 
         # --- Display Metrics Formatted ---
         st.caption(
