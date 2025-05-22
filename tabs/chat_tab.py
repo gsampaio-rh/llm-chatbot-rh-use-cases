@@ -1,3 +1,6 @@
+# tabs/chat_tab.py
+
+import os
 import time
 import json
 import datetime
