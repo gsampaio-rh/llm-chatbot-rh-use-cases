@@ -11,7 +11,6 @@ METRIC_LABELS = {
     "tpot": ("⚡ TPOT", "s/token"),
 }
 
-
 def ns_to_s(ns):
     return round(ns / 1e9, 3)
 
