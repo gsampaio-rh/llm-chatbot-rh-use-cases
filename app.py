@@ -7,13 +7,13 @@ import datetime
 import streamlit as st
 import ollama
 
+from core.chat import build_prompt
 from core.user import list_users, load_user, save_user
 from core.memory import get_memory, update_memory, clear_memory
-from core.chat import build_prompt
 from core.utils import ns_to_s, calculate_metrics
 from core.support_flow import init_support_state, update_support_state
+from core.simulation import load_simulations
 from tabs import eval_tab
-
 
 # --- Constants ---
 OUTPUT_DIR = "llm_conversations"
@@ -123,13 +123,23 @@ with tab1:
     chat_container = st.container()  # Top container for history
     input_container = st.container()  # Bottom container for input
 
-    # Chat history goes in top container
-    with chat_container:
-        # --- Chat History Display ---
-        for msg in st.session_state.chat_history:
-            avatar = "🧍‍♂️" if msg["role"] == "user" else "🤖"
-            with st.chat_message(msg["role"], avatar=avatar):
-                st.markdown(msg["content"], unsafe_allow_html=True)
+    with st.expander("📋 Simulation Script Viewer", expanded=False):
+        simulations = load_simulations()
+        options = [sim["name"] for sim in simulations]
+        selected = st.selectbox("Select Scenario", options)
+
+        sim = next((s for s in simulations if s["name"] == selected), None)
+        if sim:
+            for i, step in enumerate(sim["steps"], 1):
+                st.markdown(f"**Step {i}:** `{step}`")
+
+        # Chat history goes in top container
+        with chat_container:
+            # --- Chat History Display ---
+            for msg in st.session_state.chat_history:
+                avatar = "🧍‍♂️" if msg["role"] == "user" else "🤖"
+                with st.chat_message(msg["role"], avatar=avatar):
+                    st.markdown(msg["content"], unsafe_allow_html=True)
 
     with input_container:
         # --- Chat Input ---

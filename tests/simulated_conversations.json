@@ -1,0 +1,24 @@
+[
+    {
+        "name": "fraud_charge_dispute",
+        "description": "User reporting a suspicious double charge on their account.",
+        "steps": [
+            "Hi, I have a problem with a charge on my account.",
+            "I was charged twice at the same grocery store.",
+            "My name is Alice Smith and my account number is 12345678.",
+            "Yes, that's right.",
+            "Thanks, please look into it for me."
+        ]
+    },
+    {
+        "name": "general_account_help",
+        "description": "User unsure about how to access online statements.",
+        "steps": [
+            "Hello, I need help with my bank account.",
+            "I can't find my statements from last month.",
+            "My name is Bob and my account number is 87654321.",
+            "Yes, that’s what I need.",
+            "Great, thank you!"
+        ]
+    }
+]
