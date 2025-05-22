@@ -1,0 +1,10 @@
+[
+  {
+    "question": "I was charged twice at the grocery store.",
+    "answer": "We’re sorry to hear that. Can you please confirm your name and account number?"
+  },
+  {
+    "question": "I want to report a suspicious transaction.",
+    "answer": "Sure, I can help. What happened exactly?"
+  }
+]
