@@ -5,13 +5,13 @@ SUGGESTED_PROMPTS = [
         "model_a": "qwen3:8b",
         "model_b": "llama3.2:3b",
         "notes": """
-✅ Use `qwen3:8b` or `llama3.1:8b-instruct`  
-⚠️ Compare to `llama3.2:3b` or `mistral:7b`  
+✅ `qwen3:8b` gives empathetic responses, structured steps for escalation, and acknowledges customer stress.
+⚠️ `llama3.2:3b` tends to produce short, surface-level answers lacking escalation or formal tone.
 
 🔍 Observe:
-- Smart models provide empathy, escalation steps, and paragraph structure  
-- Fast models respond tersely or miss key resolution paths  
-- **Token usage**: Smart ~150–250 vs Fast ~80–120
+- Paragraph structure vs terse replies
+- Empathy and legal-sounding suggestions vs generic support
+- **Token usage**: `qwen3:8b` ~150–250, `llama3.2:3b` ~80–120
 """,
     },
     {
@@ -20,58 +20,58 @@ SUGGESTED_PROMPTS = [
         "model_a": "llama3.2:3b",
         "model_b": "cogito:3b",
         "notes": """
-✅ Use `llama3.2:3b` or `mistral:7b`  
-⚠️ Compare to `cogito:3b` or `qwen2:1.5b`  
+✅ `llama3.2:3b` gives clear, concise multi-step instructions with proper formatting.
+⚠️ `cogito:3b` tends to return vague, short answers lacking specific steps.
 
 🔍 Observe:
-- Clear multi-step instructions vs vague one-liners  
-- Formal tone vs casual/incomplete  
-- **Token usage**: Clear ~100–130 vs Vague ~40–70
+- Instructional formatting vs conversational guesswork
+- Token difference driven by depth of guidance
+- **Token usage**: `llama3.2:3b` ~100–130, `cogito:3b` ~40–70
 """,
     },
     {
         "title": "Friendly Greeting",
         "prompt": "Hey! 👋",
         "model_a": "llama3.2:3b",
-        "model_b": "dolphin-llama3",
+        "model_b": "dolphin-llama3:latest",
         "notes": """
-✅ Use `llama3.2:3b` or `qwen3:8b`  
-⚠️ Compare to `mistral:7b` or `dolphin-llama3`  
+✅ `llama3.2:3b` returns cheerful, personalized greetings with emoji or small talk.
+⚠️ `dolphin-llama3:8b` usually responds with a flat "Hello." without much tone variation.
 
 🔍 Observe:
-- Friendly models reflect warmth, personality  
-- Some respond with generic "Hello"  
-- **Token usage**: Friendly ~40–70 vs Basic ~10–30
+- Emotional warmth and expressive language
+- Minimalist reply vs friendly small talk
+- **Token usage**: `llama3.2:3b` ~40–70, `dolphin-llama3` ~10–30
 """,
     },
     {
         "title": "API Error (Dev)",
         "prompt": "I'm getting a 403 error when calling your payments API.",
-        "model_a": "deepseek-coder-v2",
+        "model_a": "deepseek-coder-v2:latest",
         "model_b": "starcoder2:7b",
         "notes": """
-✅ Use `deepseek-coder-v2` or `qwen2.5-coder:7b-instruct`  
-⚠️ Compare to `starcoder2:7b` or `cogito:3b`  
+✅ `deepseek-coder-v2:16b` offers deep technical diagnostics (headers, API keys, docs).
+⚠️ `starcoder2:7b` may just restate the error or give superficial advice.
 
 🔍 Observe:
-- Specific troubleshooting: headers, keys, docs  
-- Fast models miss security/auth nuance  
-- **Token usage**: Smart Dev ~180–250 vs Basic ~100
+- Technical vocabulary and structured troubleshooting
+- Specific suggestions (auth headers, permissions) vs vague fixes
+- **Token usage**: `deepseek-coder-v2` ~180–250, `starcoder2:7b` ~100
 """,
     },
     {
         "title": "Fraud Escalation",
         "prompt": "Someone created a bank account in my name without my permission.",
-        "model_a": "deepseek-r1",
+        "model_a": "deepseek-r1:14b",
         "model_b": "mistral:7b",
         "notes": """
-✅ Use `deepseek-r1` or `qwen3:8b`  
-⚠️ Compare to `llama3.2:3b` or `mistral:7b`  
+✅ `deepseek-r1:14b` takes the issue seriously with legal tone, escalation steps, and empathy.
+⚠️ `mistral:7b` responds generically and misses the urgency or legal framing.
 
 🔍 Observe:
-- Smart responses show seriousness, legal language  
-- Fast models treat it like a generic problem  
-- **Token usage**: Deep ~220–300 vs Simple ~90–130
+- Tone seriousness (mentions law, identity theft)
+- Fast models treat this like any complaint
+- **Token usage**: `deepseek-r1` ~220–300, `mistral:7b` ~90–130
 """,
     },
 ]
