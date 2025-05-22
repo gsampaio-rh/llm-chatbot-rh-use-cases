@@ -5,8 +5,9 @@ SUGGESTED_PROMPTS = [
         "model_a": "qwen3:8b",
         "model_b": "llama3.2:3b",
         "notes": """
-✅ `qwen3:8b` gives empathetic responses, structured steps for escalation, and acknowledges customer stress.
-⚠️ `llama3.2:3b` tends to produce short, surface-level answers lacking escalation or formal tone.
+✅ qwen3:8b gives empathetic responses, clearly structured escalation steps, and acknowledges customer frustration — ideal for sensitive support scenarios where tone and detail matter.
+
+⚠️ llama3.2:3b offers fast, surface-level answers — useful for quick replies or when minimal guidance is sufficient.
 
 🔍 Observe:
 - Paragraph structure vs terse replies
@@ -20,8 +21,9 @@ SUGGESTED_PROMPTS = [
         "model_a": "llama3.2:3b",
         "model_b": "cogito:3b",
         "notes": """
-✅ `llama3.2:3b` gives clear, concise multi-step instructions with proper formatting.
-⚠️ `cogito:3b` tends to return vague, short answers lacking specific steps.
+✅ llama3.2:3b gives clear, concise multi-step instructions, ideal for tasks requiring precision and structure.
+
+⚠️ cogito:3b offers a quicker, conversational response — useful when a casual tone is preferred or for simple FAQs.
 
 🔍 Observe:
 - Instructional formatting vs conversational guesswork
@@ -35,8 +37,9 @@ SUGGESTED_PROMPTS = [
         "model_a": "llama3.2:3b",
         "model_b": "dolphin-llama3:latest",
         "notes": """
-✅ `llama3.2:3b` returns cheerful, personalized greetings with emoji or small talk.
-⚠️ `dolphin-llama3:8b` usually responds with a flat "Hello." without much tone variation.
+✅ llama3.2:3b responds with warmth, personalization, and even emojis — great for user-friendly interfaces or chat starters.
+
+⚠️ dolphin-llama3:8b provides a fast, no-frills greeting — suitable for minimalist interfaces or high-speed contexts.
 
 🔍 Observe:
 - Emotional warmth and expressive language
@@ -50,8 +53,9 @@ SUGGESTED_PROMPTS = [
         "model_a": "deepseek-coder-v2:latest",
         "model_b": "starcoder2:7b",
         "notes": """
-✅ `deepseek-coder-v2:16b` offers deep technical diagnostics (headers, API keys, docs).
-⚠️ `starcoder2:7b` may just restate the error or give superficial advice.
+✅ deepseek-coder-v2:16b offers deep technical diagnostics (e.g., headers, API keys, docs) — ideal for developer support or debugging tools.
+
+⚠️ starcoder2:7b responds more generally — a good fit for beginner-level users or non-critical inquiries.
 
 🔍 Observe:
 - Technical vocabulary and structured troubleshooting
@@ -65,8 +69,9 @@ SUGGESTED_PROMPTS = [
         "model_a": "deepseek-r1:14b",
         "model_b": "mistral:7b",
         "notes": """
-✅ `deepseek-r1:14b` takes the issue seriously with legal tone, escalation steps, and empathy.
-⚠️ `mistral:7b` responds generically and misses the urgency or legal framing.
+✅ deepseek-r1:14b uses a serious tone and structured escalation steps — ideal when user trust and legal framing are critical.
+
+⚠️ mistral:7b delivers a fast and general response — useful for quickly acknowledging issues or as a first response layer in triage systems.
 
 🔍 Observe:
 - Tone seriousness (mentions law, identity theft)
