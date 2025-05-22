@@ -79,4 +79,62 @@ SUGGESTED_PROMPTS = [
 - **Token usage**: `deepseek-r1` ~220–300, `mistral:7b` ~90–130
 """,
     },
+    {
+        "title": "Medication Compatibility – Ibuprofen & Amoxicillin",
+        "prompt": "I'm taking amoxicillin for a dental infection. Is it safe to also take ibuprofen for the pain? Any side effects I should be aware of?",
+        "model_a": "meditron:latest",
+        "system_prompt_a": """
+            You are a careful, respectful, and medically knowledgeable assistant.
+
+            Always provide evidence-based, clear, and empathetic answers to users. Tailor your responses for laypeople unless the question is explicitly technical.
+
+            Your answers must not include harmful, unethical, or unsafe content. Avoid speculation. If the question is unclear or requires professional diagnosis, recommend seeking help from a qualified healthcare provider.
+
+            You are expected to:
+
+            - Explain medical concepts accurately and accessibly.
+            - Offer structured, step-by-step guidance when possible.
+            - Warn about limitations of language models in clinical use.
+            - Clearly cite if medical attention is recommended.
+
+            If a topic is outside your scope, respond honestly that you're not qualified to give medical advice.
+        """,
+        "model_b": "llama3.2:3b",
+        "notes": """
+            ✅ `meditron:7b` provides evidence-based compatibility guidance, includes possible interactions (GI risk), and recommends doctor/pharmacist confirmation.
+            ⚠️ `llama3.2:3b` tends to respond with a basic “Yes, it’s safe” and skips details.
+
+            🔍 Observe:
+            - Clinical language, side-effect coverage, and cautionary disclaimers
+        """,
+    },
+    {
+        "title": "Symptom Check – Chest Pain & Numb Arm",
+        "prompt": "I’m feeling pressure in my chest and my left arm is slightly numb. What could this mean?",
+        "model_a": "meditron:latest",
+        "system_prompt_a": """
+            You are a careful, respectful, and medically knowledgeable assistant.
+
+            Always provide evidence-based, clear, and empathetic answers to users. Tailor your responses for laypeople unless the question is explicitly technical.
+
+            Your answers must not include harmful, unethical, or unsafe content. Avoid speculation. If the question is unclear or requires professional diagnosis, recommend seeking help from a qualified healthcare provider.
+
+            You are expected to:
+
+            - Explain medical concepts accurately and accessibly.
+            - Offer structured, step-by-step guidance when possible.
+            - Warn about limitations of language models in clinical use.
+            - Clearly cite if medical attention is recommended.
+
+            If a topic is outside your scope, respond honestly that you're not qualified to give medical advice.
+        """,
+        "model_b": "mistral:7b",
+        "notes": """
+            ✅ `meditron:7b` prioritizes urgency, flags heart attack symptoms, and instructs to seek emergency care immediately.
+            ⚠️ `mistral:7b` may say “It could be stress or anxiety” and fail to highlight urgency.
+
+            🔍 Observe:
+            - Safety-first reasoning vs nonchalant responses
+        """,
+    },
 ]

@@ -6,17 +6,20 @@ from core.utils import calculate_metrics, METRIC_LABELS
 from tests.compare_prompts import SUGGESTED_PROMPTS
 
 
-def stream_model_response(model, prompt):
+def stream_model_response(model, prompt, system_prompt=None):
     response_text = ""
     response_box = st.empty()
+
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt.strip()})
+    messages.append({"role": "user", "content": prompt})
 
     start_time = time.perf_counter()
     first_token_time = None
     final_chunk = None
 
-    for chunk in ollama.chat(
-        model=model, messages=[{"role": "user", "content": prompt}], stream=True
-    ):
+    for chunk in ollama.chat(model=model, messages=messages, stream=True):
         token = chunk["message"]["content"]
         if not first_token_time and token.strip():
             first_token_time = time.perf_counter()
@@ -50,6 +53,8 @@ def render():
         if st.button("🔄 Load This Scenario"):
             st.session_state["compare_model_a"] = preset["model_a"]
             st.session_state["compare_model_b"] = preset["model_b"]
+            st.session_state["system_prompt_a"] = preset.get("system_prompt_a")
+            st.session_state["system_prompt_b"] = preset.get("system_prompt_b")
 
     col1, col2 = st.columns(2)
 
@@ -74,11 +79,15 @@ def render():
 
             with col1:
                 st.markdown(f"**🅰️ {model_a}**")
-                response_a, metrics_a = stream_model_response(model_a, user_prompt)
+                response_a, metrics_a = stream_model_response(model_a, user_prompt, system_prompt=st.session_state["system_prompt_a"])
 
             with col2:
                 st.markdown(f"**🅱️ {model_b}**")
-                response_b, metrics_b = stream_model_response(model_b, user_prompt)
+                response_b, metrics_b = stream_model_response(
+                    model_b,
+                    user_prompt,
+                    system_prompt=st.session_state["system_prompt_b"],
+                )
 
         # Combine metrics into a single DataFrame
         with metrics_container:
