@@ -13,7 +13,7 @@ from core.memory import get_memory, update_memory, clear_memory
 from core.utils import ns_to_s, calculate_metrics
 from core.support_flow import init_support_state, update_support_state
 from core.simulation import load_simulations
-from tabs import eval_tab
+from tabs import eval_tab, comparison_tab
 
 # --- Constants ---
 OUTPUT_DIR = "llm_conversations"
@@ -108,8 +108,11 @@ if st.session_state.logged_in_user and memory.get("sessions"):
             st.markdown(f"{icon} `{msg['timestamp']}` - {msg['content']}")
 
 # --- Tabs ---
-tab1, tab2 = st.tabs(["💬 Chat", "🧪 Evaluation"])
+tab1, tab2, tab3 = st.tabs(["💬 Chat", "🧪 Evaluation", "⚖️ Compare Models"])
 
+with tab3:
+    comparison_tab.render()
+    
 with tab1:
     # --- Auto-start Support Case ---
     if st.session_state.support_state["status"] == "idle":
