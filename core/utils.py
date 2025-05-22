@@ -1,5 +1,17 @@
 # core/utils.py
 
+METRIC_LABELS = {
+    "total_duration": ("⏳ Total Duration", "s"),
+    "load_duration": ("🌀 Load Duration", "s"),
+    "prompt_tokens": ("🔠 Prompt Tokens", "tokens"),
+    "prompt_eval_duration": ("📅 Prompt Eval Time", "s"),
+    "eval_duration": ("📤 Completion Eval Time", "s"),
+    "completion_tokens": ("🧾 Completion Tokens", "tokens"),
+    "ttft": ("⏱️ Time to First Token", "s"),
+    "tpot": ("⚡ TPOT", "s/token"),
+}
+
+
 def ns_to_s(ns):
     return round(ns / 1e9, 3)
 

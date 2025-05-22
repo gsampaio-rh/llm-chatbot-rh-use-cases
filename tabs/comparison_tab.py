@@ -1,13 +1,17 @@
 import streamlit as st
 import ollama
 import time
+import pandas as pd
+from core.utils import calculate_metrics, METRIC_LABELS
+
 
 def stream_model_response(model, prompt):
     response_text = ""
-    full_chunks = []
     response_box = st.empty()
-    start = time.perf_counter()
+
+    start_time = time.perf_counter()
     first_token_time = None
+    final_chunk = None
 
     for chunk in ollama.chat(
         model=model, messages=[{"role": "user", "content": prompt}], stream=True
@@ -17,10 +21,13 @@ def stream_model_response(model, prompt):
             first_token_time = time.perf_counter()
         response_text += token
         response_box.markdown(response_text + "▌")
-        if "done" in chunk and chunk["done"]:
-            break
+        if chunk.get("done"):
+            final_chunk = chunk
+
     response_box.markdown(response_text)
-    return response_text
+    metrics = calculate_metrics(start_time, first_token_time, final_chunk or {})
+    return response_text, metrics
+
 
 def render():
     st.header("⚖️ Compare Model Responses")
@@ -38,8 +45,8 @@ def render():
     with col2:
         model_b = st.selectbox("🔧 Model B", model_names, key="compare_model_b")
 
-    # --- Layout containers
     response_container = st.container()
+    metrics_container = st.container()
     input_container = st.container()
 
     with input_container:
@@ -49,13 +56,33 @@ def render():
         st.session_state["compare_last_prompt"] = user_prompt
 
         with response_container:
-            st.markdown("### 📝 Responses")
-
+            st.markdown("### 📝 Model Responses")
             col1, col2 = st.columns(2)
+
             with col1:
                 st.markdown(f"**🅰️ {model_a}**")
-                response_a = stream_model_response(model_a, user_prompt)
+                response_a, metrics_a = stream_model_response(model_a, user_prompt)
 
             with col2:
                 st.markdown(f"**🅱️ {model_b}**")
-                response_b = stream_model_response(model_b, user_prompt)
+                response_b, metrics_b = stream_model_response(model_b, user_prompt)
+
+        # Combine metrics into a single DataFrame
+        with metrics_container:
+            st.divider()
+            st.markdown("### 📊 Comparative Metrics")
+
+            # Display-friendly table
+            display_data = []
+            for key, (label, unit) in METRIC_LABELS.items():
+                value_a = metrics_a.get(key, "–")
+                value_b = metrics_b.get(key, "–")
+                display_data.append({
+                    "🧪 Metric": f"{label} ({unit})",
+                    f"🅰️ {model_a}": value_a,
+                    f"🅱️ {model_b}": value_b,
+                })
+
+            df = pd.DataFrame(display_data)
+
+            st.dataframe(df.set_index("🧪 Metric"), use_container_width=True)
