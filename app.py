@@ -12,6 +12,8 @@ from core.memory import get_memory, update_memory, clear_memory
 from core.chat import build_prompt
 from core.utils import ns_to_s, calculate_metrics
 from core.support_flow import init_support_state, update_support_state
+from tabs import eval_tab
+
 
 # --- Constants ---
 OUTPUT_DIR = "llm_conversations"
@@ -26,6 +28,8 @@ if "logged_in_user" not in st.session_state:
     st.session_state.logged_in_user = None
 if "support_state" not in st.session_state:
     st.session_state.support_state = init_support_state()
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
 
 # --- Sidebar Login ---
 st.sidebar.title("🔐 User Session")
@@ -103,124 +107,136 @@ if st.session_state.logged_in_user and memory.get("sessions"):
             icon = "🧍" if msg["role"] == "user" else "🤖"
             st.markdown(f"{icon} `{msg['timestamp']}` - {msg['content']}")
 
-if "chat_history" not in st.session_state:
-    st.session_state.chat_history = []
+# --- Tabs ---
+tab1, tab2 = st.tabs(["💬 Chat", "🧪 Evaluation"])
 
-# --- Auto-start Support Case ---
-if st.session_state.support_state["status"] == "idle":
-    if st.button("🎫 Start Support Case"):
-        st.session_state.support_state = init_support_state()
-        st.session_state.support_state["status"] = "intake"
-        st.session_state.chat_history = []
-        st.session_state.chat_input_trigger = "I need help with a support issue."
+with tab1:
+    # --- Auto-start Support Case ---
+    if st.session_state.support_state["status"] == "idle":
+        if st.button("🎫 Start Support Case"):
+            st.session_state.support_state = init_support_state()
+            st.session_state.support_state["status"] = "intake"
+            st.session_state.chat_history = []
+            st.session_state.chat_input_trigger = "I need help with a support issue."
 
-# --- Chat History Display ---
-for msg in st.session_state.chat_history:
-    avatar = "🧍‍♂️" if msg["role"] == "user" else "🤖"
-    with st.chat_message(msg["role"], avatar=avatar):
-        st.markdown(msg["content"], unsafe_allow_html=True)
+    # --- Chat UI ---
+    chat_container = st.container()  # Top container for history
+    input_container = st.container()  # Bottom container for input
 
-# --- Chat Input ---
-user_input = st.chat_input(f"{profile['name']}, ask something to {selected_model}...")
+    # Chat history goes in top container
+    with chat_container:
+        # --- Chat History Display ---
+        for msg in st.session_state.chat_history:
+            avatar = "🧍‍♂️" if msg["role"] == "user" else "🤖"
+            with st.chat_message(msg["role"], avatar=avatar):
+                st.markdown(msg["content"], unsafe_allow_html=True)
 
-if "chat_input_trigger" in st.session_state:
-    user_input = st.session_state.chat_input_trigger
-    del st.session_state.chat_input_trigger
+    with input_container:
+        # --- Chat Input ---
+        user_input = st.chat_input(f"{profile['name']}, ask something to {selected_model}...")
 
-if user_input:
-    st.session_state.chat_history.append({"role": "user", "content": user_input})
-    with st.chat_message("user", avatar="🧍‍♂️"):
-        st.markdown(user_input)
+        if "chat_input_trigger" in st.session_state:
+            user_input = st.session_state.chat_input_trigger
+            del st.session_state.chat_input_trigger
 
-    # --- Conditionally update support state ---
-    if st.session_state.support_state["status"] != "idle":
-        st.session_state.support_state = update_support_state(
-            st.session_state.support_state, user_input
-        )
+    with chat_container:
+        if user_input:
+            st.session_state.chat_history.append({"role": "user", "content": user_input})
+            with st.chat_message("user", avatar="🧍‍♂️"):
+                st.markdown(user_input)
 
-    messages = build_prompt(
-        user_input, profile, memory, enable_memory, st.session_state.support_state
-    )
+            # --- Conditionally update support state ---
+            if st.session_state.support_state["status"] != "idle":
+                st.session_state.support_state = update_support_state(
+                    st.session_state.support_state, user_input
+                )
 
-    with st.expander("🔍 System Prompt Injected"):
-        for msg in messages:
-            if msg["role"] == "system":
-                st.markdown(f"```\n{msg['content']}\n```")
-    def stream_response():
-        return ollama.chat(model=selected_model, messages=messages, stream=True)
-
-    with st.chat_message("assistant", avatar="🤖"):
-        chat_box = st.empty()
-        full_response = ""
-        first_token_time = None
-        start_time = time.perf_counter()
-        final_chunk_data = None
-
-        for chunk in stream_response():
-            token = chunk["message"]["content"]
-            if not first_token_time and token.strip():
-                first_token_time = time.perf_counter()
-            full_response += token
-            chat_box.markdown(full_response + "▌")
-            if "done" in chunk and chunk["done"]:
-                final_chunk_data = chunk
-
-        chat_box.markdown(full_response)
-
-        metrics = calculate_metrics(start_time, first_token_time, final_chunk_data)
-
-        st.session_state.chat_history.append(
-            {"role": "assistant", "content": full_response, "metrics": metrics}
-        )
-
-        status = st.session_state.support_state.get("status", "idle")
-
-        if status == "closed":
-            st.caption(f"📟 Support Status: `{status}` | ✅ Case closed")
-        elif status != "idle":
-            st.caption(f"📟 Support Status: `{status}` | 🧾 Support case in progress")
-        else:
-            st.caption(f"📟 Support Status: `{status}` | No support case started.")
-
-        # --- Display Metrics Formatted ---
-        st.caption(
-            f"🌀 Load Duration: `{metrics['load_duration']}s` | ⏳ Total Duration: `{metrics['total_duration']:.2f}s`"
-        )
-        st.caption(
-            f"📅 Prompt Tokens: `{metrics['prompt_tokens']}` | Prompt Eval Time: `{metrics['prompt_eval_duration']}s`"
-        )
-        st.caption(
-            f"📤 Completion Tokens: `{metrics['completion_tokens']}` – Eval Time: `{metrics['eval_duration']}s`"
-        )
-        st.caption(
-            f"⏱️ Time to First Token: `{metrics['ttft']:.2f}s` | ⚡ TPOT: `{metrics['tpot']:.3f}s/token`"
-        )
-
-        if (
-            st.session_state.logged_in_user
-            and enable_memory
-        ):
-            update_memory(
-                memory,
-                user_input,
-                full_response,
-                support_status=st.session_state.support_state["status"],
+            messages = build_prompt(
+                user_input, profile, memory, enable_memory, st.session_state.support_state
             )
 
-            user_data["memory"] = memory
-            save_user(username, user_data)
+            with st.expander("🔍 System Prompt Injected"):
+                for msg in messages:
+                    if msg["role"] == "system":
+                        st.markdown(f"```\n{msg['content']}\n```")
+            def stream_response():
+                return ollama.chat(model=selected_model, messages=messages, stream=True)
 
-# --- Sidebar Save ---
-if st.session_state.chat_history:
-    if st.sidebar.button("🧹 Clear Chat"):
-        st.session_state.chat_history = []
-        st.session_state.support_state = init_support_state()
-        st.rerun()
-    if st.sidebar.button("📂 Save Chat"):
-        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        fname = (
-            f"{OUTPUT_DIR}/{timestamp}_{profile['name'].lower()}_{selected_model}.json"
-        )
-        with open(fname, "w") as f:
-            json.dump(st.session_state.chat_history, f, indent=2)
-        st.sidebar.success(f"Saved to {fname}")
+            with st.chat_message("assistant", avatar="🤖"):
+                chat_box = st.empty()
+                full_response = ""
+                first_token_time = None
+                start_time = time.perf_counter()
+                final_chunk_data = None
+
+                for chunk in stream_response():
+                    token = chunk["message"]["content"]
+                    if not first_token_time and token.strip():
+                        first_token_time = time.perf_counter()
+                    full_response += token
+                    chat_box.markdown(full_response + "▌")
+                    if "done" in chunk and chunk["done"]:
+                        final_chunk_data = chunk
+
+                chat_box.markdown(full_response)
+
+                metrics = calculate_metrics(start_time, first_token_time, final_chunk_data)
+
+                st.session_state.chat_history.append(
+                    {"role": "assistant", "content": full_response, "metrics": metrics}
+                )
+
+                status = st.session_state.support_state.get("status", "idle")
+
+                if status == "closed":
+                    st.caption(f"📟 Support Status: `{status}` | ✅ Case closed")
+                elif status != "idle":
+                    st.caption(f"📟 Support Status: `{status}` | 🧾 Support case in progress")
+                else:
+                    st.caption(f"📟 Support Status: `{status}` | No support case started.")
+
+                # --- Display Metrics Formatted ---
+                st.caption(
+                    f"🌀 Load Duration: `{metrics['load_duration']}s` | ⏳ Total Duration: `{metrics['total_duration']:.2f}s`"
+                )
+                st.caption(
+                    f"📅 Prompt Tokens: `{metrics['prompt_tokens']}` | Prompt Eval Time: `{metrics['prompt_eval_duration']}s`"
+                )
+                st.caption(
+                    f"📤 Completion Tokens: `{metrics['completion_tokens']}` – Eval Time: `{metrics['eval_duration']}s`"
+                )
+                st.caption(
+                    f"⏱️ Time to First Token: `{metrics['ttft']:.2f}s` | ⚡ TPOT: `{metrics['tpot']:.3f}s/token`"
+                )
+
+                if (
+                    st.session_state.logged_in_user
+                    and enable_memory
+                ):
+                    update_memory(
+                        memory,
+                        user_input,
+                        full_response,
+                        support_status=st.session_state.support_state["status"],
+                    )
+
+                    user_data["memory"] = memory
+                    save_user(username, user_data)
+
+    # --- Sidebar Save ---
+    if st.session_state.chat_history:
+        if st.sidebar.button("🧹 Clear Chat"):
+            st.session_state.chat_history = []
+            st.session_state.support_state = init_support_state()
+            st.rerun()
+        if st.sidebar.button("📂 Save Chat"):
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            fname = (
+                f"{OUTPUT_DIR}/{timestamp}_{profile['name'].lower()}_{selected_model}.json"
+            )
+            with open(fname, "w") as f:
+                json.dump(st.session_state.chat_history, f, indent=2)
+            st.sidebar.success(f"Saved to {fname}")
+
+with tab2:
+    eval_tab.render()
