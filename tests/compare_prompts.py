@@ -1,11 +1,9 @@
-# tests/compare_prompts.py
-
-# compare_prompts.py
-
 SUGGESTED_PROMPTS = [
     {
         "title": "Charge Dispute",
         "prompt": "I was charged twice for a purchase I made only once. What should I do?",
+        "model_a": "qwen3:8b",
+        "model_b": "llama3.2:3b",
         "notes": """
 ✅ Use `qwen3:8b` or `llama3.1:8b-instruct`  
 ⚠️ Compare to `llama3.2:3b` or `mistral:7b`  
@@ -19,6 +17,8 @@ SUGGESTED_PROMPTS = [
     {
         "title": "Update Billing Address",
         "prompt": "How do I update my billing address?",
+        "model_a": "llama3.2:3b",
+        "model_b": "cogito:3b",
         "notes": """
 ✅ Use `llama3.2:3b` or `mistral:7b`  
 ⚠️ Compare to `cogito:3b` or `qwen2:1.5b`  
@@ -32,6 +32,8 @@ SUGGESTED_PROMPTS = [
     {
         "title": "Friendly Greeting",
         "prompt": "Hey! 👋",
+        "model_a": "llama3.2:3b",
+        "model_b": "dolphin-llama3",
         "notes": """
 ✅ Use `llama3.2:3b` or `qwen3:8b`  
 ⚠️ Compare to `mistral:7b` or `dolphin-llama3`  
@@ -45,6 +47,8 @@ SUGGESTED_PROMPTS = [
     {
         "title": "API Error (Dev)",
         "prompt": "I'm getting a 403 error when calling your payments API.",
+        "model_a": "deepseek-coder-v2",
+        "model_b": "starcoder2:7b",
         "notes": """
 ✅ Use `deepseek-coder-v2` or `qwen2.5-coder:7b-instruct`  
 ⚠️ Compare to `starcoder2:7b` or `cogito:3b`  
@@ -58,6 +62,8 @@ SUGGESTED_PROMPTS = [
     {
         "title": "Fraud Escalation",
         "prompt": "Someone created a bank account in my name without my permission.",
+        "model_a": "deepseek-r1",
+        "model_b": "mistral:7b",
         "notes": """
 ✅ Use `deepseek-r1` or `qwen3:8b`  
 ⚠️ Compare to `llama3.2:3b` or `mistral:7b`  

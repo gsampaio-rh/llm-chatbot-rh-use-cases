@@ -40,25 +40,27 @@ def render():
         st.error("Ollama not running or models not available.")
         return
 
+    with st.expander("📋 Load a Preset Scenario", expanded=True):
+        selected_title = st.selectbox("Pick a scenario:", [p["title"] for p in SUGGESTED_PROMPTS])
+        preset = next(p for p in SUGGESTED_PROMPTS if p["title"] == selected_title)
+
+        st.markdown(f"**🧠 Prompt:** `{preset['prompt']}`")
+        st.markdown(f"{preset['notes']}")
+
+        if st.button("🔄 Load This Scenario"):
+            st.session_state["compare_model_a"] = preset["model_a"]
+            st.session_state["compare_model_b"] = preset["model_b"]
+
     col1, col2 = st.columns(2)
+
     with col1:
-        model_a = st.selectbox("🔧 Model A", model_names, key="compare_model_a")
+        model_a = st.selectbox("🔧 Model A", model_names, key="compare_model_a", index=model_names.index(st.session_state.get("compare_model_a", model_names[0])))
     with col2:
-        model_b = st.selectbox("🔧 Model B", model_names, key="compare_model_b")
+        model_b = st.selectbox("🔧 Model B", model_names, key="compare_model_b", index=model_names.index(st.session_state.get("compare_model_b", model_names[1])))
 
     response_container = st.container()
     metrics_container = st.container()
     input_container = st.container()
-    
-    st.markdown("### 🧠 Suggested Prompts")
-
-    selected_prompt = st.selectbox(
-        "Pick a prompt to try:", [p["title"] for p in SUGGESTED_PROMPTS]
-    )
-    selected = next(p for p in SUGGESTED_PROMPTS if p["title"] == selected_prompt)
-
-    st.markdown(f"**Prompt:** `{selected['prompt']}`")
-    st.markdown(f"💡 {selected['notes']}")
 
     with input_container:
         user_prompt = st.chat_input("Enter a prompt to compare both models")
