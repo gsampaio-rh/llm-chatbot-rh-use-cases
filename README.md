@@ -1,39 +1,102 @@
 # 🤖 LLM Support Chatbot & Evaluation Suite
 
-This project is a fully integrated **customer support chatbot** powered by **local LLMs via Ollama**, with support for:
+This project is a fully integrated **customer support chatbot & evaluation tool** powered by **local LLMs using Ollama**, designed to simulate real-world banking/tech support, compare models side-by-side, and analyze output quality through modern metrics.
 
-- 💬 **Interactive banking support conversations**
-- 🧠 **User memory tracking by session**
-- 🧪 **Automatic response evaluation using Unitxt**
-- 📊 **Global and per-instance metrics**
-- 🔧 **User management and session logging**
+Built with **Streamlit**, it provides a visual UI for:
 
-Built with **Streamlit**, it provides a clean interface to simulate customer scenarios, run evaluations, and inspect LLM quality.
+* 💬 Chat-based support simulation
+* 🧪 Model output evaluation (Unitxt)
+* ⚖️ Model comparison across tone, accuracy, and token use
+* 📊 Per-instance and global metrics tracking
 
 ---
 
 ## 🧰 Features
 
-### 💬 Chatbot Interface
+### 💬 Chat Support Tab
 
-- Rule-based phase progression for simulated support (e.g., _intake → verify → resolve_).
-- Memory of previous sessions (if user is logged in).
-- Real-time LLM generation using **Ollama**.
+* Rule-based conversation flow: *intake → verify → summary → resolve*
+* Session memory (for logged-in users)
+* Real-time generation via Ollama
+* Support state monitoring (case open/closed)
+* System prompt control (for guiding tone and behavior)
+
+### ⚖️ Compare Tab
+
+* Compare any two local models side-by-side
+* Streamed responses with token usage and timing metrics:
+
+  * 🌀 Load Duration
+  * ⏳ Total Duration
+  * 📅 Prompt Tokens
+  * 📤 Completion Tokens
+  * ⏱️ Time to First Token (TTFT)
+  * ⚡ TPOT (sec/token)
+* Suggested Scenarios with:
+
+  * 🧠 Targeted prompts
+  * ✅/⚠️ Analysis of expected behaviors
+  * 🧾 Token usage range expectations
 
 ### 🧪 Evaluation Tab
 
-- Load test cases and run them through LLMs.
-- Evaluate predictions with `unitxt` using:
-  - ROUGE
-  - SacreBLEU
-  - BERTScore
-- Visual metrics summary with confidence intervals.
+* Load from `support_cases.json`
+* Model predictions vs expected answers
+* Scored by Unitxt:
 
-### 🧠 Persistent User Data
+  * `ROUGE`, `SacreBLEU`, `BERTScore`
+* Global & per-example metrics (CI included)
+* Score table export-ready
 
-- User login & profile system.
-- Memory saved across sessions with timestamps.
-- Uploaded document support (extendable).
+---
+
+## 🩺 Fine-Tuned Model Support
+
+Support for **custom system prompts** like `meditron`:
+
+```python
+{
+  "title": "Medication Compatibility – Ibuprofen & Amoxicillin",
+  "model_a": "meditron:latest",
+  "system_prompt_a": "You are a careful, respectful medical assistant...",
+  "model_b": "llama3.2:3b"
+}
+```
+
+---
+
+## 🧠 Memory System
+
+* User memory persisted across sessions
+* Timestamped dialogue history
+* Guest users run in stateless mode
+* Memory clears or saves from sidebar
+
+---
+
+## 📊 Metrics Tracked
+
+| Metric               | Description                     |
+| -------------------- | ------------------------------- |
+| 🌀 Load Duration     | Model warmup / load time        |
+| ⏳ Total Duration     | Time from prompt to final token |
+| 📅 Prompt Tokens     | Tokens in system + user prompt  |
+| 📤 Completion Tokens | Tokens generated in response    |
+| ⏱️ TTFT              | Time to First Token             |
+| ⚡ TPOT               | Time per output token           |
+
+All tracked in real time and summarized in tables.
+
+---
+
+## 🧪 Unitxt Evaluation Metrics
+
+Evaluation metrics via `unitxt`:
+
+* `metrics.rouge`
+* `metrics.normalized_sacrebleu`
+* `metrics.bert_score.deberta_xlarge_mnli`
+* Optionally: Safety, fairness, and hallucination checks (planned)
 
 ---
 
@@ -41,18 +104,18 @@ Built with **Streamlit**, it provides a clean interface to simulate customer sce
 
 ### 1. Install Requirements
 
-Make sure [Ollama](https://ollama.com) is installed and running.
+Make sure [Ollama](https://ollama.com) is running:
 
 ```bash
 pip install -r requirements.txt
-````
+```
 
-### 2. Download a Model
-
-Example:
+### 2. Pull your models
 
 ```bash
-ollama run llama3.2:3b
+ollama pull llama3.2:3b
+ollama pull qwen3:8b
+# or meditron if available
 ```
 
 ### 3. Launch the App
@@ -63,88 +126,43 @@ streamlit run app.py
 
 ---
 
-## 📁 Project Structure
+## 📁 Structure
 
 ```text
-├── app.py                 # Main Streamlit app
-├── tabs/
-│   └── eval_tab.py        # Evaluation tab interface
+├── app.py                  # Main Streamlit entry
 ├── core/
-│   ├── chat.py            # Prompt building
-│   ├── evaluation.py      # Test suite logic
-│   ├── memory.py          # Session tracking
-│   ├── support_flow.py    # Rule-based flow engine
-│   ├── user.py            # User management
-│   └── utils.py           # Metric helpers
-├── user_data/             # Saved user profiles & sessions
+│   ├── chat.py             # Prompt builder
+│   ├── evaluation.py       # Unitxt scoring logic
+│   ├── memory.py           # Session memory logic
+│   ├── support_flow.py     # Rule-based flow engine
+│   ├── user.py             # Profile & save/load
+│   └── utils.py            # Metric/time helpers
+├── tabs/
+│   ├── eval_tab.py         # Evaluation tab
+│   └── compare_tab.py      # Side-by-side model test tab
 ├── tests/
-│   └── support_cases.json # Evaluation test cases
-├── llm_conversations/     # Exported conversation logs
+│   ├── support_cases.json  # Unitxt test set
+│   └── compare_prompts.py  # Preset comparison prompts
+├── user_data/              # Persistent memory (per user)
+├── llm_conversations/      # Saved chat logs
 └── requirements.txt
 ```
 
 ---
 
-## 📊 Evaluation Example
+## 🔬 Suggested Comparison Scenarios
 
-Run the test suite on predefined support cases via the **Evaluation** tab. It shows:
+Built-in presets compare models like:
 
-* The user's original query
-* The expected vs model-generated answer
-* Instance-level metrics
-* Aggregated global metrics with confidence intervals
+* ✅ `qwen3:8b` vs ⚠️ `llama3.2:3b` for tone/empathy
+* ✅ `meditron` vs ⚠️ `generic` for clinical safety
+* ✅ `deepseek` for technical queries
+* ⚠️ Lightweight models for speed vs depth trade-offs
 
-Metrics like ROUGE, SacreBLEU, and BERTScore are automatically computed using `unitxt`.
-
----
-
-## 🧑‍💻 Adding More Test Cases
-
-Edit or extend the file:
-
-```json
-tests/support_cases.json
-```
-
-Format:
-
-```json
-[
-  {
-    "question": "I was charged twice at the grocery store.",
-    "answer": "Sorry to hear that. Please confirm your name and account number so we can help resolve this."
-  },
-  ...
-]
-```
-
----
-
-## 📌 Notes
-
-* Guest users do not persist memory.
-* Model options are fetched dynamically from `ollama list`.
-* Each session is timestamped and exportable.
-
----
-
-## 🛠️ Future Ideas
-
-* Plug-in document upload for RAG scenarios
-* LLM-as-a-judge metrics integration
-* Visualization dashboard for metric trends
-* Fine-tuning feedback loop
-
----
-
-## 👥 Authors & Contributions
-
-Created by Gabriel Sampaio.
-
-Open to contributions. Please file an issue or PR!
+All with structured examples, metrics, and expected token ranges.
 
 ---
 
 ## 📜 License
 
-MIT License – use, modify, distribute freely.
+MIT License. Open source. Use, modify, and improve!
