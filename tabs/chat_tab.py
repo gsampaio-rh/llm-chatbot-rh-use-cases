@@ -1,6 +1,3 @@
-# app.py
-
-import os
 import time
 import json
 import datetime
@@ -10,16 +7,12 @@ import ollama
 from core.user import list_users, load_user, save_user
 from core.memory import get_memory, update_memory, clear_memory
 from core.chat import build_prompt
-from core.utils import ns_to_s, calculate_metrics
+from core.utils import calculate_metrics
 from core.support_flow import init_support_state, update_support_state
 
 # --- Constants ---
 OUTPUT_DIR = "llm_conversations"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-# --- Setup Layout ---
-st.set_page_config(layout="wide", page_title="Support Chatbot", page_icon="🤖")
-st.title("🤖 Chatbot")
 
 def render():
     # --- Session State Init ---
@@ -27,6 +20,8 @@ def render():
         st.session_state.logged_in_user = None
     if "support_state" not in st.session_state:
         st.session_state.support_state = init_support_state()
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
 
     # --- Sidebar Login ---
     st.sidebar.title("🔐 User Session")
@@ -74,9 +69,7 @@ def render():
         st.sidebar.warning("🛑 Ollama not running.")
         st.stop()
 
-    # Fall back to index 0 if default not available
     default_index = model_names.index(default_model) if default_model in model_names else 0
-
     selected_model = st.sidebar.selectbox("Model", model_names, index=default_index)
     enable_memory = st.sidebar.checkbox("Enable Memory")
 
@@ -104,9 +97,6 @@ def render():
                 icon = "🧍" if msg["role"] == "user" else "🤖"
                 st.markdown(f"{icon} `{msg['timestamp']}` - {msg['content']}")
 
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = []
-
     # --- Auto-start Support Case ---
     if st.session_state.support_state["status"] == "idle":
         if st.button("🎫 Start Support Case"):
@@ -123,7 +113,6 @@ def render():
 
     # --- Chat Input ---
     user_input = st.chat_input(f"{profile['name']}, ask something to {selected_model}...")
-
     if "chat_input_trigger" in st.session_state:
         user_input = st.session_state.chat_input_trigger
         del st.session_state.chat_input_trigger
@@ -133,7 +122,6 @@ def render():
         with st.chat_message("user", avatar="🧍‍♂️"):
             st.markdown(user_input)
 
-        # --- Conditionally update support state ---
         if st.session_state.support_state["status"] != "idle":
             st.session_state.support_state = update_support_state(
                 st.session_state.support_state, user_input
@@ -147,6 +135,7 @@ def render():
             for msg in messages:
                 if msg["role"] == "system":
                     st.markdown(f"```\n{msg['content']}\n```")
+
         def stream_response():
             return ollama.chat(model=selected_model, messages=messages, stream=True)
 
@@ -167,19 +156,20 @@ def render():
                     final_chunk_data = chunk
 
             chat_box.markdown(full_response)
-
             metrics = calculate_metrics(start_time, first_token_time, final_chunk_data)
-
             st.session_state.chat_history.append(
                 {"role": "assistant", "content": full_response, "metrics": metrics}
             )
 
+            # Metrics + Memory
             status = st.session_state.support_state.get("status", "idle")
 
             if status == "closed":
                 st.caption(f"📟 Support Status: `{status}` | ✅ Case closed")
             elif status != "idle":
-                st.caption(f"📟 Support Status: `{status}` | 🧾 Support case in progress")
+                st.caption(
+                    f"📟 Support Status: `{status}` | 🧾 Support case in progress"
+                )
             else:
                 st.caption(f"📟 Support Status: `{status}` | No support case started.")
 
@@ -207,7 +197,6 @@ def render():
                     full_response,
                     support_status=st.session_state.support_state["status"],
                 )
-
                 user_data["memory"] = memory
                 save_user(username, user_data)
 
