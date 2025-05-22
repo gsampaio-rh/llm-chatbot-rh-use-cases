@@ -3,7 +3,7 @@ from unitxt import create_dataset, evaluate
 from unitxt.blocks import Task, InputOutputTemplate
 import ollama
 
-def load_test_cases(path="../tests/support_cases.json"):
+def load_test_cases(path="tests/support_cases.json"):
     with open(path, "r") as f:
         return json.load(f)
 
@@ -34,14 +34,20 @@ def build_evaluation_dataset(data):
         split="test",
     )
 
+
 def generate_responses(dataset, model_name="llama3.2:3b"):
     predictions = []
-    for item in dataset["test_set"]:
-        question = item["question"]
+    for item in dataset:
+        # Extract question from the source field
+        question = next(
+            (turn["content"] for turn in item["source"] if turn["role"] == "user"),
+            "N/A",
+        )
         prompt = f"You're a helpful banking support agent.\nCustomer: {question}"
         response = ollama.generate(model=model_name, prompt=prompt)
         predictions.append(response["response"].strip())
     return predictions
+
 
 def run_evaluation(data, model_name="llama3.2:3b"):
     dataset = build_evaluation_dataset(data)
