@@ -21,3 +21,11 @@ faiss-cpu; platform_system != 'Windows'
 # Linting and Dev Tools (Optional but helpful)
 black
 ruff
+
+# LLM Eval
+unitxt
+bert_score
+tabulate
+nltk
+rouge_score
+sacrebleu
