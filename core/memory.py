@@ -1,17 +1,52 @@
 # core/memory.py
 
-def get_memory(user_data):
-    return user_data.get("memory", {
-        "past_chats": [],
-        "uploaded_docs": [],
-        "last_topic": None
-    })
+from datetime import datetime
 
-def update_memory(memory, user_input, full_response):
-    memory["last_topic"] = user_input[:50]
-    memory["past_chats"].append({"role": "user", "content": user_input})
-    memory["past_chats"].append({"role": "assistant", "content": full_response})
+def get_utc_timestamp():
+    return datetime.utcnow().isoformat() + "Z"
+
+def get_memory(user_data):
+    memory = user_data.get("memory", {})
+    # Backward compatibility for old schema
+    if "sessions" not in memory:
+        memory["sessions"] = [
+            {
+                "start_time": None,
+                "end_time": None,
+                "status": "unknown",
+                "messages": memory.get("past_chats", []),
+            }
+        ]
+        memory.pop("past_chats", None)
+    if "uploaded_docs" not in memory:
+        memory["uploaded_docs"] = []
+    if "last_topic" not in memory:
+        memory["last_topic"] = None
+    return memory
+
+def start_new_session(memory, status="in_progress"):
+    session = {"started_at": get_utc_timestamp(), "status": status, "messages": []}
+    memory["sessions"].append(session)
+    return session
+
+def update_memory(memory, user_input, full_response, support_status="in_progress"):
+    # Create session if not present
+    if not memory["sessions"] or memory["sessions"][-1]["status"] == "closed":
+        session = start_new_session(memory, status=support_status)
+    else:
+        session = memory["sessions"][-1]
+
+    session["status"] = support_status
+    session["messages"].append(
+        {"timestamp": get_utc_timestamp(), "role": "user", "content": user_input}
+    )
+    session["messages"].append(
+        {
+            "timestamp": get_utc_timestamp(),
+            "role": "assistant",
+            "content": full_response,
+        }
+    )
 
 def clear_memory(memory):
-    memory["past_chats"] = []
-    memory["last_topic"] = None
+    memory["sessions"] = []

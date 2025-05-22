@@ -21,7 +21,11 @@ def load_user(username):
                 "company": "ACME Corp",
                 "preferences": {"tone": "neutral", "memory_enabled": True},
             },
-            "memory": {"past_chats": [], "uploaded_docs": [], "last_topic": None},
+            "memory": {
+                "sessions": [],  # Updated to hold full sessions
+                "uploaded_docs": [],
+                "last_topic": None,
+            },
             "support_state": None,
         }
     with open(path, "r") as f:

@@ -61,7 +61,7 @@ else:
         "company": "Anonymous",
         "preferences": {"tone": "neutral", "memory_enabled": False},
     }
-    memory = {"past_chats": [], "uploaded_docs": [], "last_topic": None}
+    memory = {"sessions": [], "uploaded_docs": [], "last_topic": None}
 
 # --- Sidebar Config ---
 st.sidebar.title("⚙️ Configuration")
@@ -88,20 +88,20 @@ if st.session_state.logged_in_user:
 else:
     st.sidebar.markdown("🟢 **Guest mode:** no memory will be saved.")
 
-if st.session_state.logged_in_user and memory.get("past_chats"):
+if st.session_state.logged_in_user and memory.get("sessions"):
     with st.sidebar.expander("📚 Conversation History", expanded=False):
-        clear = st.button("🗑 Clear History", key="clear_history_btn")
-        if clear:
+        if st.button("🗑 Clear History", key="clear_history_btn"):
             clear_memory(memory)
             user_data["memory"] = memory
             save_user(username, user_data)
             st.success("Conversation history cleared.")
             st.rerun()
 
-        st.markdown("**Previous Interaction:**")
-        for msg in memory["past_chats"]:
-            prefix = "🧍" if msg["role"] == "user" else "🤖"
-            st.markdown(f"{prefix} {msg['content']}")
+        st.markdown("**Previous Session:**")
+        latest_session = memory["sessions"][-1]
+        for msg in latest_session["messages"]:
+            icon = "🧍" if msg["role"] == "user" else "🤖"
+            st.markdown(f"{icon} `{msg['timestamp']}` - {msg['content']}")
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
@@ -199,9 +199,14 @@ if user_input:
         if (
             st.session_state.logged_in_user
             and enable_memory
-            and profile["preferences"].get("memory_enabled")
         ):
-            update_memory(memory, user_input, full_response)
+            update_memory(
+                memory,
+                user_input,
+                full_response,
+                support_status=st.session_state.support_state["status"],
+            )
+
             user_data["memory"] = memory
             save_user(username, user_data)
 

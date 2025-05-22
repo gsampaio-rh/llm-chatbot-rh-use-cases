@@ -94,17 +94,17 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
                 }
             )
 
-        if memory["past_chats"]:
-            full_memory = "\n".join(
-                f"{msg['role'].capitalize()}: {msg['content']}"
-                for msg in memory["past_chats"]
-            )
-            messages.append(
-                {
+        if memory.get("sessions"):
+            last_session = memory["sessions"][-1]
+            session_messages = last_session.get("messages", [])
+            if session_messages:
+                full_session = "\n".join(
+                    f"{m['role'].capitalize()}: {m['content']}" for m in session_messages
+                )
+                messages.append({
                     "role": "system",
-                    "content": f"Here is the user's last full support conversation:\n{full_memory}",
-                }
-            )
+                    "content": f"Here is the user's last session:\n{full_session}"
+                })
 
     # User message
     messages.append({"role": "user", "content": user_input})
