@@ -3,6 +3,7 @@ import ollama
 import time
 import pandas as pd
 from core.utils import calculate_metrics, METRIC_LABELS
+from tests.compare_prompts import SUGGESTED_PROMPTS
 
 
 def stream_model_response(model, prompt):
@@ -48,6 +49,16 @@ def render():
     response_container = st.container()
     metrics_container = st.container()
     input_container = st.container()
+    
+    st.markdown("### 🧠 Suggested Prompts")
+
+    selected_prompt = st.selectbox(
+        "Pick a prompt to try:", [p["title"] for p in SUGGESTED_PROMPTS]
+    )
+    selected = next(p for p in SUGGESTED_PROMPTS if p["title"] == selected_prompt)
+
+    st.markdown(f"**Prompt:** `{selected['prompt']}`")
+    st.markdown(f"💡 {selected['notes']}")
 
     with input_container:
         user_prompt = st.chat_input("Enter a prompt to compare both models")
