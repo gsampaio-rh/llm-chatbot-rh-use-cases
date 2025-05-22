@@ -1,5 +1,7 @@
 # core/chat.py
 
+import datetime
+
 def build_prompt(user_input, profile, memory, enable_memory, support_state):
     messages = []
 
@@ -56,8 +58,11 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
     next_phase = phase_data.get("next", "N/A")
     instructions = phase_data.get("instructions", "")
 
+    now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
     system_prompt = (
         f"You are a helpful banking support agent.\n"
+        f"Date: {now_str}\n"
         f"---\n"
         f"**Current Phase**: {current_phase_name}\n"
         f"**Next Phase**: {next_phase}\n"
@@ -97,14 +102,29 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
         if memory.get("sessions"):
             last_session = memory["sessions"][-1]
             session_messages = last_session.get("messages", [])
+            start_time = last_session.get("start_time")
+            end_time = last_session.get("end_time")
+
             if session_messages:
                 full_session = "\n".join(
                     f"{m['role'].capitalize()}: {m['content']}" for m in session_messages
                 )
-                messages.append({
-                    "role": "system",
-                    "content": f"Here is the user's last session:\n{full_session}"
-                })
+
+                # Format session times for readability
+                if start_time:
+                    try:
+                        start_str = datetime.datetime.fromisoformat(start_time).strftime("%Y-%m-%d %H:%M")
+                    except:
+                        start_str = start_time
+                else:
+                    start_str = "unknown time"
+
+                system_message = (
+                    f"Here is the user's last session from {start_str}:\n"
+                    f"{full_session}"
+                )
+
+                messages.append({"role": "system", "content": system_message})
 
     # User message
     messages.append({"role": "user", "content": user_input})
