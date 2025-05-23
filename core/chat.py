@@ -1,13 +1,79 @@
-# core/chat.py
-
 import datetime
 
-def build_prompt(user_input, profile, memory, enable_memory, support_state):
+def build_prompt(
+    user_input, profile, memory, enable_memory, support_state, fine_tune_enabled
+):
     messages = []
 
-    phase = support_state["status"]
+    # 1. Global system declaration
+    messages.append({"role": "system", "content": build_global_context()})
 
-    # Define phase metadata
+    # 2. Logged-in user info
+    if profile.get("name") and profile["name"] != "Guest":
+        messages.append(
+            {"role": "system", "content": build_user_profile_context(profile)}
+        )
+
+    # 3. Memory context
+    if enable_memory:
+        messages.extend(build_memory_context(profile, memory))
+
+    # 4. Phase-specific prompt
+    if support_state.get("status") != "idle":
+        messages.append(
+            {"role": "system", "content": build_phase_context(support_state)}
+        )
+
+    # 5. Optional fine-tuning (e.g., manager notes, division)
+    if fine_tune_enabled:
+        messages.append({"role": "system", "content": build_finetune_context(profile)})
+
+    # Final user input
+    messages.append({"role": "user", "content": user_input})
+
+    return messages
+
+def build_global_context():
+    return "You are a helpful banking support agent."
+
+def build_user_profile_context(profile):
+    return (
+        f"The user is {profile['name']} from {profile['company']}.\n"
+        f"Email: {profile['email']}."
+    )
+
+def build_memory_context(profile, memory):
+    context = []
+
+    if memory.get("last_topic"):
+        context.append(
+            {"role": "system", "content": f"Last issue: {memory['last_topic']}"}
+        )
+
+    last_session = memory.get("sessions", [])[-1] if memory.get("sessions") else None
+    if last_session and last_session.get("messages"):
+        timestamp = last_session.get("start_time", "unknown time")
+        try:
+            timestamp = datetime.datetime.fromisoformat(timestamp).strftime(
+                "%Y-%m-%d %H:%M"
+            )
+        except:
+            pass
+
+        transcript = "\n".join(
+            f"{m['role'].capitalize()}: {m['content']}"
+            for m in last_session["messages"]
+        )
+        context.append(
+            {
+                "role": "system",
+                "content": f"Here is the user's last session from {timestamp}:\n{transcript}",
+            }
+        )
+
+    return context
+
+def build_phase_context(support_state):
     phase_definitions = {
         "intake": {
             "name": "Intake",
@@ -52,80 +118,33 @@ def build_prompt(user_input, profile, memory, enable_memory, support_state):
         },
     }
 
-    # Build dynamic phase prompt
-    phase_data = phase_definitions.get(phase, {})
-    current_phase_name = phase_data.get("name", "Unknown")
-    next_phase = phase_data.get("next", "N/A")
-    instructions = phase_data.get("instructions", "")
+    phase = support_state.get("status", "idle")
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-
-    system_prompt = (
-        f"You are a helpful banking support agent.\n"
-        f"Date: {now_str}\n"
-        f"---\n"
-        f"**Current Phase**: {current_phase_name}\n"
-        f"**Next Phase**: {next_phase}\n"
-        f"---\n"
-        f"{instructions}"
+    phase_data = phase_definitions.get(
+        phase,
+        {
+            "name": "Unknown",
+            "next": "N/A",
+            "instructions": "No instructions available.",
+        },
     )
 
-    messages.append({"role": "system", "content": system_prompt})
+    return (
+        f"Date: {now}\n"
+        f"---\n"
+        f"**Current Phase**: {phase_data['name']}\n"
+        f"**Next Phase**: {phase_data['next']}\n"
+        f"---\n"
+        f"{phase_data['instructions']}"
+    )
 
-    # Add user profile if known
-    if profile.get("name") and profile["name"] != "Guest":
-        messages.append(
-            {
-                "role": "system",
-                "content": f"The user is {profile['name']} from {profile['company']}. Email: {profile['email']}.",
-            }
-        )
+def build_finetune_context(profile):
+    division = profile.get("division", "")
+    notes = profile.get("manager_notes", "")
+    tone = profile.get("preferences", {}).get("tone")
 
-    # Memory and preferences
-    if enable_memory:
-        if memory.get("last_topic"):
-            messages.append(
-                {
-                    "role": "system",
-                    "content": f"The user's last issue was: {memory['last_topic']}",
-                }
-            )
-
-        if profile["preferences"]["tone"] != "neutral":
-            messages.append(
-                {
-                    "role": "system",
-                    "content": f"Use a {profile['preferences']['tone']} tone in replies.",
-                }
-            )
-
-        if memory.get("sessions"):
-            last_session = memory["sessions"][-1]
-            session_messages = last_session.get("messages", [])
-            start_time = last_session.get("start_time")
-            end_time = last_session.get("end_time")
-
-            if session_messages:
-                full_session = "\n".join(
-                    f"{m['role'].capitalize()}: {m['content']}" for m in session_messages
-                )
-
-                # Format session times for readability
-                if start_time:
-                    try:
-                        start_str = datetime.datetime.fromisoformat(start_time).strftime("%Y-%m-%d %H:%M")
-                    except:
-                        start_str = start_time
-                else:
-                    start_str = "unknown time"
-
-                system_message = (
-                    f"Here is the user's last session from {start_str}:\n"
-                    f"{full_session}"
-                )
-
-                messages.append({"role": "system", "content": system_message})
-
-    # User message
-    messages.append({"role": "user", "content": user_input})
-    return messages
+    return (
+        f"This customer is part of the {division} division.\nUse a {tone} tone in replies \n"
+        f"Manager notes: {notes}"
+    )

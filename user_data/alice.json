@@ -6,7 +6,9 @@
     "preferences": {
       "tone": "friendly",
       "memory_enabled": true
-    }
+    },
+    "manager_notes": "Customer is VIP. Always greet warmly and prioritize fraud disputes.",
+    "division": "Wealth Management"
   },
   "memory": {
     "sessions": [

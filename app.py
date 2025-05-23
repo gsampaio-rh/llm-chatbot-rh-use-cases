@@ -82,6 +82,7 @@ default_index = model_names.index(default_model) if default_model in model_names
 
 selected_model = st.sidebar.selectbox("Model", model_names, index=default_index)
 enable_memory = st.sidebar.checkbox("Enable Memory")
+fine_tune_enabled = st.sidebar.checkbox("🎛️ Enable Fine-Tuned Behavior")
 
 if st.session_state.logged_in_user:
     with st.sidebar.expander("🧑‍💼 User Info"):
@@ -168,7 +169,12 @@ with tab1:
                 )
 
             messages = build_prompt(
-                user_input, profile, memory, enable_memory, st.session_state.support_state
+                user_input,
+                profile,
+                memory,
+                enable_memory,
+                st.session_state.support_state,
+                fine_tune_enabled,
             )
 
             with st.expander("🔍 System Prompt Injected"):
