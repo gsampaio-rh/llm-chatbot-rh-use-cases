@@ -4,98 +4,114 @@
     "email": "alice@example.com",
     "company": "ACME Corp",
     "preferences": {
-      "tone": "friendly",
+      "tone": "empathetic",
       "memory_enabled": true
     },
-    "manager_notes": "Customer is VIP. Always greet warmly and prioritize fraud disputes.",
+    "manager_notes": "High net worth client. Very sensitive to security issues. Prefers warm, empathetic communication. Has previously expressed frustration with chatbots being too robotic. Prioritize responsiveness and clarity when discussing account discrepancies or fraud.",
     "division": "Wealth Management"
   },
   "memory": {
     "sessions": [
       {
-        "started_at": "2025-05-22T12:42:04.360120Z",
+        "started_at": "2025-05-10T10:24:00Z",
         "status": "closed",
         "messages": [
           {
-            "timestamp": "2025-05-22T12:42:04.360133Z",
+            "timestamp": "2025-05-10T10:24:01Z",
             "role": "user",
-            "content": "I am doing good"
+            "content": "Hi, I think someone tried to access my account last night."
           },
           {
-            "timestamp": "2025-05-22T12:42:04.360137Z",
+            "timestamp": "2025-05-10T10:24:03Z",
             "role": "assistant",
-            "content": "Hi Alice! It's great to hear that you're doing well. I'm here to help with any banking concerns you might have. Can you tell me, is everything okay with your accounts or are there something specific on your mind? Maybe something unexpected happened or you'd like some advice on managing your finances?"
+            "content": "Hi Alice! I'm really sorry to hear that you're dealing with a potential security issue. Let's take this seriously. Can you share what you saw or received that made you think someone accessed your account?"
           },
           {
-            "timestamp": "2025-05-22T12:42:12.489769Z",
+            "timestamp": "2025-05-10T10:24:15Z",
             "role": "user",
-            "content": "I was charged twice"
+            "content": "There was a login alert from a device I don't recognize."
           },
           {
-            "timestamp": "2025-05-22T12:42:12.489789Z",
+            "timestamp": "2025-05-10T10:24:19Z",
             "role": "assistant",
-            "content": "Hi Alice!\n\nSorry to hear that you were charged twice. That can be frustrating and stressful.\n\nTo help resolve this issue, I need to verify a few things from you. Can you please provide me with the following details:\n\n1. Your full name\n2. The account number associated with the incorrect charge\n\nThis will allow me to look into the matter further and make the necessary corrections."
+            "content": "Thanks for clarifying. I’ll go ahead and flag your account for investigation and temporarily lock access from new devices. For verification, could you confirm your full name and the last four digits of your primary account number?"
           },
           {
-            "timestamp": "2025-05-22T12:42:20.360003Z",
+            "timestamp": "2025-05-10T10:24:45Z",
             "role": "user",
-            "content": "name: alice, account: 1q23131"
+            "content": "Alice Thompson, account ending in 3344"
           },
           {
-            "timestamp": "2025-05-22T12:42:20.360021Z",
+            "timestamp": "2025-05-10T10:24:52Z",
             "role": "assistant",
-            "content": "Hi Alice!\n\nThank you for providing your full name and account number. I've taken note of that.\n\nJust to confirm, you were charged twice on your account 1q23131, is that correct?\n\nPlease reply with either 'yes' or 'correct' so I can proceed accordingly."
+            "content": "Thanks, Alice. That matches our records. I've restricted suspicious access, and a fraud case has been initiated. You'll receive a call from our security team within the hour. Is there anything else I can help you with for now?"
           },
           {
-            "timestamp": "2025-05-22T12:42:25.641719Z",
+            "timestamp": "2025-05-10T10:25:01Z",
             "role": "user",
-            "content": "Yes"
+            "content": "No, thank you. I just wanted to make sure it was reported."
           },
           {
-            "timestamp": "2025-05-22T12:42:25.641734Z",
+            "timestamp": "2025-05-10T10:25:05Z",
             "role": "assistant",
-            "content": "Hi Alice!\n\nThank you for confirming the details. I've reviewed your account and found that there was an error in our system. The duplicate charge has been identified and we're working to correct it as soon as possible.\n\nIn the meantime, I'd like to offer you a gesture of goodwill for the inconvenience this caused. You'll receive a credit of $50 on your account 1q23131 within the next 24-48 hours.\n\nIf you have any further questions or concerns, please don't hesitate to reach out. Otherwise, is there anything else I can help you with today?"
-          },
-          {
-            "timestamp": "2025-05-22T12:42:31.496358Z",
-            "role": "user",
-            "content": "No"
-          },
-          {
-            "timestamp": "2025-05-22T12:42:31.496374Z",
-            "role": "assistant",
-            "content": "Hi Alice!\n\nI'm glad we were able to resolve the issue with your duplicate charge. If you do happen to need any more assistance in the future, please don't hesitate to reach out.\n\nIn the meantime, thank you for bringing this to my attention and I apologize again for the inconvenience. Have a great day!\n\nBest regards,\n[Your Banking Support Agent]"
+            "content": "You're very welcome, Alice. I’m glad you reported it quickly. Please feel free to reach out if anything changes. Stay safe!"
           }
         ]
       },
       {
-        "started_at": "2025-05-22T12:42:51.574512Z",
-        "status": "idle",
+        "started_at": "2025-05-15T13:42:00Z",
+        "status": "closed",
         "messages": [
           {
-            "timestamp": "2025-05-22T12:42:51.574525Z",
+            "timestamp": "2025-05-15T13:42:02Z",
             "role": "user",
-            "content": "Hey"
+            "content": "I need a copy of my last three monthly statements."
           },
           {
-            "timestamp": "2025-05-22T12:42:51.574528Z",
+            "timestamp": "2025-05-15T13:42:08Z",
             "role": "assistant",
-            "content": "Hi Alice! It's great to hear from you again. How can I assist you today? Do you need any further help with your account or is everything okay now that we've resolved the duplicate charge issue?"
+            "content": "Of course, Alice! I’ll prepare PDF copies of your January, February, and March statements. Would you like those sent to your email on file, or prefer downloading them directly here?"
           },
           {
-            "timestamp": "2025-05-22T14:22:33.839804Z",
+            "timestamp": "2025-05-15T13:42:15Z",
             "role": "user",
-            "content": "Ol\u00e1, qual foi a nossa \u00faltima conversa? "
+            "content": "Email is fine. Thanks."
           },
           {
-            "timestamp": "2025-05-22T14:22:33.839822Z",
+            "timestamp": "2025-05-15T13:42:18Z",
             "role": "assistant",
-            "content": "Ol\u00e1 Alice!\n\nInfelizmente n\u00e3o tenho um registro espec\u00edfico de nossa \u00faltima conversa, pois n\u00e3o h\u00e1 informa\u00e7\u00f5es dispon\u00edveis sobre ela. Nossa conversa iniciou agora, e estou aqui para ajudar voc\u00ea com qualquer coisa que precise.\n\nVoc\u00ea est\u00e1 procurando resolver algum problema ou precisa de ajuda com algo relacionado ao seu conta banc\u00e1ria? Estou aqui para te ajudar!"
+            "content": "Done! The statements should be in your inbox within the next few minutes. If you don't see them soon, check spam or let me know and I’ll resend."
+          }
+        ]
+      },
+      {
+        "started_at": "2025-05-21T08:30:00Z",
+        "status": "closed",
+        "messages": [
+          {
+            "timestamp": "2025-05-21T08:30:01Z",
+            "role": "user",
+            "content": "Hello again! Was the duplicate charge ever resolved?"
+          },
+          {
+            "timestamp": "2025-05-21T08:30:06Z",
+            "role": "assistant",
+            "content": "Hi Alice! Yes — the duplicate charge of $87.42 from May 19 was reversed yesterday, and you should see a credit posted to your checking account ending in 3344. Let me know if you don’t see it yet or need help confirming."
+          },
+          {
+            "timestamp": "2025-05-21T08:30:12Z",
+            "role": "user",
+            "content": "I see it. Thanks!"
+          },
+          {
+            "timestamp": "2025-05-21T08:30:15Z",
+            "role": "assistant",
+            "content": "Great! I'm happy to help. Let me know anytime you need assistance — always a pleasure, Alice."
           }
         ]
       }
     ],
     "uploaded_docs": [],
-    "last_topic": null
+    "last_topic": "Account security and duplicate charge resolution"
   }
 }

@@ -5,6 +5,9 @@ streamlit
 requests
 openai
 
+#
+scikit-learn
+
 # Memory & Mock APIs
 python-dotenv
 pydantic
