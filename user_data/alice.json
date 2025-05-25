@@ -34,7 +34,7 @@
           {
             "timestamp": "2025-05-10T10:24:19Z",
             "role": "assistant",
-            "content": "Thanks for clarifying. I’ll go ahead and flag your account for investigation and temporarily lock access from new devices. For verification, could you confirm your full name and the last four digits of your primary account number?"
+            "content": "Thanks for clarifying. I\u2019ll go ahead and flag your account for investigation and temporarily lock access from new devices. For verification, could you confirm your full name and the last four digits of your primary account number?"
           },
           {
             "timestamp": "2025-05-10T10:24:45Z",
@@ -54,7 +54,7 @@
           {
             "timestamp": "2025-05-10T10:25:05Z",
             "role": "assistant",
-            "content": "You're very welcome, Alice. I’m glad you reported it quickly. Please feel free to reach out if anything changes. Stay safe!"
+            "content": "You're very welcome, Alice. I\u2019m glad you reported it quickly. Please feel free to reach out if anything changes. Stay safe!"
           }
         ]
       },
@@ -70,7 +70,7 @@
           {
             "timestamp": "2025-05-15T13:42:08Z",
             "role": "assistant",
-            "content": "Of course, Alice! I’ll prepare PDF copies of your January, February, and March statements. Would you like those sent to your email on file, or prefer downloading them directly here?"
+            "content": "Of course, Alice! I\u2019ll prepare PDF copies of your January, February, and March statements. Would you like those sent to your email on file, or prefer downloading them directly here?"
           },
           {
             "timestamp": "2025-05-15T13:42:15Z",
@@ -80,7 +80,7 @@
           {
             "timestamp": "2025-05-15T13:42:18Z",
             "role": "assistant",
-            "content": "Done! The statements should be in your inbox within the next few minutes. If you don't see them soon, check spam or let me know and I’ll resend."
+            "content": "Done! The statements should be in your inbox within the next few minutes. If you don't see them soon, check spam or let me know and I\u2019ll resend."
           }
         ]
       },
@@ -96,7 +96,7 @@
           {
             "timestamp": "2025-05-21T08:30:06Z",
             "role": "assistant",
-            "content": "Hi Alice! Yes — the duplicate charge of $87.42 from May 19 was reversed yesterday, and you should see a credit posted to your checking account ending in 3344. Let me know if you don’t see it yet or need help confirming."
+            "content": "Hi Alice! Yes \u2014 the duplicate charge of $87.42 from May 19 was reversed yesterday, and you should see a credit posted to your checking account ending in 3344. Let me know if you don\u2019t see it yet or need help confirming."
           },
           {
             "timestamp": "2025-05-21T08:30:12Z",
@@ -106,12 +106,13 @@
           {
             "timestamp": "2025-05-21T08:30:15Z",
             "role": "assistant",
-            "content": "Great! I'm happy to help. Let me know anytime you need assistance — always a pleasure, Alice."
+            "content": "Great! I'm happy to help. Let me know anytime you need assistance \u2014 always a pleasure, Alice."
           }
         ]
       }
     ],
     "uploaded_docs": [],
     "last_topic": "Account security and duplicate charge resolution"
-  }
+  },
+  "support_state": null
 }

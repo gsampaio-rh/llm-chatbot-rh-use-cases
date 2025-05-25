@@ -1,4 +1,11 @@
 import datetime
+from core.embedding import (
+    get_user_profile_text,
+    get_user_embedding,
+    get_user_tone_scores,
+    get_dominant_tone,
+)
+from core.tone_vectors import compute_style_vectors
 
 def build_prompt(
     user_input, profile, memory, enable_memory, support_state, fine_tune_enabled
@@ -26,7 +33,9 @@ def build_prompt(
 
     # 5. Optional fine-tuning (e.g., manager notes, division)
     if fine_tune_enabled:
-        messages.append({"role": "system", "content": build_finetune_context(profile)})
+        messages.append(
+            {"role": "system", "content": build_finetune_context(profile, memory)}
+        )
 
     # Final user input
     messages.append({"role": "user", "content": user_input})
@@ -139,12 +148,23 @@ def build_phase_context(support_state):
         f"{phase_data['instructions']}"
     )
 
-def build_finetune_context(profile):
+
+def build_finetune_context(profile, memory):
     division = profile.get("division", "")
     notes = profile.get("manager_notes", "")
-    tone = profile.get("preferences", {}).get("tone")
+
+    # Combined text: manager notes + recent chat
+    combined_text = get_user_profile_text(profile, memory)
+    user_emb = get_user_embedding(combined_text)
+
+    if user_emb is None:
+        tone = "neutral"
+    else:
+        tone_vectors = compute_style_vectors()
+        tone = get_dominant_tone(user_emb, tone_vectors)
 
     return (
-        f"This customer is part of the {division} division.\nUse a {tone} tone in replies \n"
+        f"This customer is part of the {division} division.\n"
+        f"Use a {tone} tone in replies.\n"
         f"Manager notes: {notes}"
     )
