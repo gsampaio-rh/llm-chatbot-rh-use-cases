@@ -4,6 +4,7 @@ streamlit
 # Local LLM & HTTP communication
 requests
 openai
+ollama
 
 #
 scikit-learn
